@@ -1,0 +1,1884 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
+<title>ClassApp</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script id="tailwind-config">
+tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-primary-container":"#eeefff","outline":"#737686","error-container":"#ffdad6","tertiary-fixed-dim":"#bec6e0","on-surface":"#191c1e","on-secondary-container":"#54647a","primary-fixed-dim":"#b4c5ff","background":"#f7f9fb","primary-fixed":"#dbe1ff","on-primary-fixed-variant":"#003ea8","secondary-fixed":"#d3e4fe","on-secondary-fixed-variant":"#38485d","surface-container-lowest":"#ffffff","on-background":"#191c1e","on-tertiary":"#ffffff","on-tertiary-container":"#eef0ff","tertiary-container":"#656d84","tertiary-fixed":"#dae2fd","on-tertiary-fixed":"#131b2e","on-error":"#ffffff","secondary-fixed-dim":"#b7c8e1","surface-container-highest":"#e0e3e5","surface-variant":"#e0e3e5","outline-variant":"#c3c6d7","inverse-primary":"#b4c5ff","tertiary":"#4d556b","on-error-container":"#93000a","surface-tint":"#0053db","primary":"#004ac6","on-secondary":"#ffffff","secondary-container":"#d0e1fb","surface":"#f7f9fb","on-primary-fixed":"#00174b","surface-container-high":"#e6e8ea","surface-container-low":"#f2f4f6","inverse-surface":"#2d3133","primary-container":"#2563eb","surface-container":"#eceef0","secondary":"#505f76","error":"#ba1a1a","inverse-on-surface":"#eff1f3","on-primary":"#ffffff","on-tertiary-fixed-variant":"#3f465c","on-surface-variant":"#434655","on-secondary-fixed":"#0b1c30","surface-bright":"#f7f9fb","surface-dim":"#d8dadc"},borderRadius:{DEFAULT:"0.25rem",lg:"0.5rem",xl:"0.75rem",full:"9999px"},spacing:{"gutter-mobile":"12px",md:"16px",sm:"8px",xl:"32px",lg:"24px","margin-mobile":"16px",xs:"4px",base:"4px"},fontFamily:{"label-md":["Inter"],"display-lg":["Inter"],"headline-md":["Inter"],"headline-sm":["Inter"],"headline-md-mobile":["Inter"],"title-lg":["Inter"],"body-md":["Inter"],"body-sm":["Inter"]},fontSize:{"label-md":["12px",{lineHeight:"16px",letterSpacing:"0.05em",fontWeight:"600"}],"display-lg":["32px",{lineHeight:"40px",letterSpacing:"-0.02em",fontWeight:"700"}],"headline-md":["24px",{lineHeight:"32px",letterSpacing:"-0.01em",fontWeight:"600"}],"headline-sm":["20px",{lineHeight:"28px",fontWeight:"600"}],"headline-md-mobile":["22px",{lineHeight:"28px",fontWeight:"600"}],"title-lg":["18px",{lineHeight:"24px",fontWeight:"500"}],"body-md":["16px",{lineHeight:"24px",fontWeight:"400"}],"body-sm":["14px",{lineHeight:"20px",fontWeight:"400"}]}}}};
+</script>
+<style>
+  @layer base{html,body{width:100vw;margin:0;padding:0;overflow-x:hidden;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}}
+  ::-webkit-scrollbar{display:none;}
+  body{min-height:max(884px,100dvh);}
+  .material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;}
+  .fill-icon{font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 24;}
+  @keyframes float{0%{transform:translateY(0px);}50%{transform:translateY(-8px);}100%{transform:translateY(0px);}}
+  .floating-anim{animation:float 4s ease-in-out infinite;}
+  @keyframes toastIn{from{opacity:0;transform:translate(-50%,12px);}to{opacity:1;transform:translate(-50%,0);}}
+  .toast-anim{animation:toastIn .25s ease-out;}
+  /* Minimal dark-mode overrides (base tokens are light-first per design system) */
+  html.dark body{background:#101214;color:#eef1f3;}
+  html.dark .bg-surface{background-color:#101214 !important;}
+  html.dark .bg-background{background-color:#0b0d0f !important;}
+  html.dark .bg-surface-container-lowest{background-color:#1b1e21 !important;}
+  html.dark .bg-surface-container{background-color:#202327 !important;}
+  html.dark .bg-surface-container-low{background-color:#1b1e21 !important;}
+  html.dark .bg-surface-container-high{background-color:#2a2d31 !important;}
+  html.dark .bg-surface-container-highest{background-color:#33373b !important;}
+  html.dark .text-on-surface{color:#eef1f3 !important;}
+  html.dark .text-on-surface-variant{color:#c3c6d7 !important;}
+  html.dark .bg-surface\/80{background-color:rgba(16,18,20,0.85) !important;}
+  html.dark input,html.dark select,html.dark textarea{color:#eef1f3;}
+  .modal-backdrop{background:rgba(10,12,14,.55);}
+  input[type="checkbox"].chip-check{position:absolute;opacity:0;}
+</style>
+</head>
+<body class="bg-background text-on-surface font-body-md">
+<div id="app"></div>
+<div id="toast-root"></div>
+
+<script>
+/* =========================================================================
+   CLASSAPP — TERHUBUNG KE FIREBASE (Authentication + Cloud Firestore)
+   -------------------------------------------------------------------------
+   DB di bawah ini adalah CACHE LOKAL yang disinkronkan dengan Cloud
+   Firestore. Setiap kali data ditambah/diubah/dihapus, perubahan juga
+   dikirim ke Firestore (lihat helper fsSet/fsDelete/fsGetAll/fsQueryWhere/
+   fsQueryIn) dan cache lokal dimuat ulang lewat loadUserData() setelah
+   login/registrasi/gabung kelas. Tidak ada data contoh / akun demo / seed
+   data — semua data berasal dari pengguna nyata melalui Firebase Auth +
+   Firestore.
+   ========================================================================= */
+
+// ---------- DATA ACCESS LAYER (Firestore) ----------
+const DB = {
+  users: [],            // {id, full_name, email, role, created_at, updated_at} — password dikelola Firebase Auth, TIDAK disimpan di Firestore
+  classes: [],           // {id, class_name, grade, school_name, homeroom_teacher, academic_year, description, logo_url, banner_url, theme_color, class_code, created_by, created_at}
+  class_members: [],     // {id, class_id, user_id, joined_at, status}
+  class_schedules: [],   // {id, class_id, day_of_week, subject, start_time, end_time, teacher_name, room, notes}
+  assignments: [],       // {id, class_id, created_by, title, subject, description, instructions, deadline, attachment_url, created_at}
+  submissions: [],       // {id, assignment_id, student_id, answer, attachment_url, status, submitted_at, graded_at, grade}
+  announcements: [],     // {id, class_id, created_by, title, content, category, is_pinned, created_at}
+  materials: [],         // {id, class_id, uploaded_by, title, subject, description, file_url, file_type, created_at}
+  events: [],            // {id, class_id, created_by, title, description, event_date, start_time, location, attachment_url, created_at}
+  duty_schedules: [],    // {id, class_id, day_of_week, is_recurring, active, notification_time, created_at}
+  duty_assignments: [],  // {id, duty_schedule_id, student_id, created_at}
+  duty_records: [],      // {id, class_id, duty_date, student_id, status, completed_at}
+  notifications: [],     // {id, user_id, class_id, type, title, message, reference_id, is_read, created_at}
+};
+
+const DAYS = ["Senin","Selasa","Rabu","Kamis","Jumat","Sabtu","Minggu"];
+const JS_DAY_TO_NAME = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+
+function uid(p){ return p+"_"+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4); }
+function nowISO(){ return new Date().toISOString(); }
+function todayName(){ return JS_DAY_TO_NAME[new Date().getDay()]; }
+function fmtDate(iso){ if(!iso) return "-"; const d=new Date(iso); return d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}); }
+function fmtDateTime(iso){ if(!iso) return "-"; const d=new Date(iso); return d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})+" "+d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}); }
+function esc(s){ return (s??"").toString().replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+
+// ---------- FIRESTORE HELPERS ----------
+// window.FB disiapkan oleh <script type="module"> Firebase di akhir file (auth, db, dan fungsi SDK).
+function fbReady(){ return !!(window.FB && window.FB.db); }
+function fbCol(name){ return window.FB.collection(window.FB.db, name); }
+function fbDoc(name, id){ return window.FB.doc(window.FB.db, name, id); }
+
+async function fsSet(name, obj){
+  const data = {...obj}; delete data.id;
+  try{
+    await window.FB.setDoc(fbDoc(name, obj.id), data, {merge:true});
+    return true;
+  }catch(e){
+    console.error('Firestore set error', name, e);
+    toast('Gagal menyimpan data ke server. Periksa koneksi internet.', 'error');
+    return false;
+  }
+}
+async function fsDelete(name, id){
+  try{ await window.FB.deleteDoc(fbDoc(name, id)); return true; }
+  catch(e){ console.error('Firestore delete error', name, e); toast('Gagal menghapus data di server.','error'); return false; }
+}
+async function fsQueryWhere(name, field, op, value){
+  const fieldPath = field === '__id__' ? window.FB.documentId() : field;
+  const q = window.FB.query(fbCol(name), window.FB.where(fieldPath, op, value));
+  const snap = await window.FB.getDocs(q);
+  return snap.docs.map(d=>({id:d.id, ...d.data()}));
+}
+async function fsQueryIn(name, field, values){
+  values = [...new Set(values)].filter(Boolean);
+  if(!values.length) return [];
+  const chunks = []; for(let i=0;i<values.length;i+=10) chunks.push(values.slice(i,i+10));
+  const results = await Promise.all(chunks.map(c=>fsQueryWhere(name, field, 'in', c)));
+  return results.flat();
+}
+async function fsGetDoc(name, id){
+  const snap = await window.FB.getDoc(fbDoc(name, id));
+  return snap.exists() ? {id:snap.id, ...snap.data()} : null;
+}
+
+async function genClassCode(){
+  const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code, exists=true, tries=0;
+  while(exists && tries<20){
+    code=Array.from({length:6},()=>chars[Math.floor(Math.random()*chars.length)]).join('');
+    const found = await fsQueryWhere('classes','class_code','==',code);
+    exists = found.length>0;
+    tries++;
+  }
+  return code;
+}
+
+function findUserByEmail(email){ return DB.users.find(u=>u.email.toLowerCase()===String(email).trim().toLowerCase()); }
+function findClassByCode(code){ return DB.classes.find(c=>c.class_code.toUpperCase()===String(code).trim().toUpperCase()); }
+async function findClassByCodeFS(code){
+  const norm = String(code).trim().toUpperCase();
+  const found = await fsQueryWhere('classes','class_code','==',norm);
+  return found[0]||null;
+}
+
+async function addNotification(userId, classId, type, title, message, referenceId){
+  const n = {id:uid('ntf'), user_id:userId, class_id:classId||null, type, title, message, reference_id:referenceId||null, is_read:false, created_at:nowISO()};
+  DB.notifications.push(n);
+  await fsSet('notifications', n);
+}
+async function notifyClassMembers(classId, type, title, message, referenceId){
+  const members = classMembers(classId);
+  await Promise.all(members.map(m=>addNotification(m.user_id, classId, type, title, message, referenceId)));
+}
+
+// ---------- MUAT DATA PENGGUNA DARI FIRESTORE ----------
+async function loadUserData(){
+  if(!session.user) return;
+  const role = session.user.role;
+  let classes = [];
+  if(role==='guru'){
+    classes = await fsQueryWhere('classes','teacher_id','==',session.user.id);
+  } else {
+    const memberships = (await fsQueryWhere('class_members','user_id','==',session.user.id)).filter(m=>m.status==='active');
+    const classIds = memberships.map(m=>m.class_id);
+    classes = await fsQueryIn('classes','__id__',classIds);
+  }
+  DB.classes = classes;
+  const classIds = classes.map(c=>c.id);
+
+  if(!classIds.length){
+    DB.class_members=[]; DB.assignments=[]; DB.submissions=[]; DB.announcements=[];
+    DB.materials=[]; DB.events=[]; DB.class_schedules=[]; DB.duty_schedules=[]; DB.duty_assignments=[]; DB.duty_records=[];
+    DB.users = DB.users.filter(u=>u.id===session.user.id);
+  } else {
+    const [members, assignments, announcements, materials, events, schedules, dutySchedules, dutyRecords] = await Promise.all([
+      fsQueryIn('class_members','class_id',classIds),
+      fsQueryIn('assignments','class_id',classIds),
+      fsQueryIn('announcements','class_id',classIds),
+      fsQueryIn('materials','class_id',classIds),
+      fsQueryIn('events','class_id',classIds),
+      fsQueryIn('class_schedules','class_id',classIds),
+      fsQueryIn('duty_schedules','class_id',classIds),
+      fsQueryIn('duty_records','class_id',classIds),
+    ]);
+    DB.class_members = members.filter(m=>m.status==='active');
+    DB.assignments = assignments;
+    DB.announcements = announcements;
+    DB.materials = materials;
+    DB.events = events;
+    DB.class_schedules = schedules;
+    DB.duty_schedules = dutySchedules;
+    DB.duty_records = dutyRecords;
+
+    const userIds = [...new Set(DB.class_members.map(m=>m.user_id).concat([session.user.id]))];
+    DB.users = await fsQueryIn('users','__id__',userIds);
+
+    if(role==='siswa'){
+      DB.submissions = await fsQueryWhere('submissions','student_id','==',session.user.id);
+    } else {
+      const assignmentIds = DB.assignments.map(a=>a.id);
+      DB.submissions = await fsQueryIn('submissions','assignment_id',assignmentIds);
+    }
+    const dutyScheduleIds = DB.duty_schedules.map(d=>d.id);
+    DB.duty_assignments = await fsQueryIn('duty_assignments','duty_schedule_id',dutyScheduleIds);
+  }
+  DB.notifications = await fsQueryWhere('notifications','user_id','==',session.user.id);
+}
+
+function myOwnedClasses(){ return session.user ? DB.classes.filter(c=>c.teacher_id===session.user.id || c.created_by===session.user.id) : []; }
+function myJoinedClasses(){ return session.user ? DB.class_members.filter(m=>m.user_id===session.user.id && m.status==='active').map(m=>DB.classes.find(c=>c.id===m.class_id)).filter(Boolean) : []; }
+function myClasses(){ return !session.user ? [] : (session.user.role==='guru' ? myOwnedClasses() : myJoinedClasses()); }
+function activeClass(){
+  const list = myClasses();
+  if(!list.length) return null;
+  let ac = list.find(c=>c.id===session.activeClassId);
+  if(!ac){ ac = list[0]; session.activeClassId = ac.id; }
+  return ac;
+}
+function classMembers(classId){
+  return DB.class_members.filter(m=>m.class_id===classId && m.status==='active')
+    .map(m=>({...m, user: DB.users.find(u=>u.id===m.user_id)})).filter(m=>m.user);
+}
+
+// ---------- SESSION / ROUTER ----------
+let session = { user:null, activeClassId:null, darkMode:false };
+let screen = 'checking-auth'; // layar loading awal sambil menunggu status login Firebase
+let params = {};
+let authBusy = false; // true selama proses login/registrasi berjalan (mencegah submit ganda)
+let manualAuthFlow = false; // true selama doLogin()/submitRegisterSiswa()/submitRegisterGuru() berjalan.
+// Mencegah window.handleAuthState (dipicu onAuthStateChanged) berebut proses dengan fungsi-fungsi
+// tsb — race ini yang menyebabkan akun baru "otomatis logout" & login terasa lama (double fetch).
+
+function go(s, p){ screen=s; params=p||{}; render(); window.scrollTo(0,0); }
+async function logout(){
+  try{ if(fbReady()) await window.FB.signOut(window.FB.auth); }catch(e){ console.error(e); }
+  DB.classes=[]; DB.class_members=[]; DB.assignments=[]; DB.submissions=[]; DB.announcements=[];
+  DB.materials=[]; DB.events=[]; DB.class_schedules=[]; DB.duty_schedules=[]; DB.duty_assignments=[]; DB.duty_records=[]; DB.notifications=[]; DB.users=[];
+  session={user:null, activeClassId:null, darkMode:session.darkMode};
+  go('login');
+}
+
+function toast(msg, kind){
+  const root = document.getElementById('toast-root');
+  const t = document.createElement('div');
+  kind = kind || 'default';
+  const bg = kind==='error' ? 'bg-error text-on-error' : 'bg-inverse-surface text-inverse-on-surface';
+  t.className = `toast-anim fixed left-1/2 bottom-24 z-[200] -translate-x-1/2 ${bg} px-lg py-sm rounded-full shadow-lg font-body-sm text-body-sm max-w-[90vw] text-center`;
+  t.textContent = msg;
+  root.appendChild(t);
+  setTimeout(()=>{ t.style.transition='opacity .3s'; t.style.opacity='0'; setTimeout(()=>t.remove(),300); }, 2200);
+}
+
+function toggleDarkMode(){
+  session.darkMode = !session.darkMode;
+  document.documentElement.classList.toggle('dark', session.darkMode);
+  render();
+}
+
+// ---------- UI HELPERS ----------
+function icon(name, cls){ return `<span class="material-symbols-outlined ${cls||''}">${name}</span>`; }
+
+function emptyState(iconName, title, desc, actionHtml){
+  return `
+  <div class="w-full bg-surface-container-lowest shadow-sm rounded-2xl p-xl flex flex-col items-center justify-center text-center gap-md">
+    <div class="w-20 h-20 rounded-full bg-surface-container flex items-center justify-center">
+      ${icon(iconName,'text-[36px] text-on-surface-variant')}
+    </div>
+    <div>
+      <h3 class="font-title-lg text-title-lg text-on-surface mb-xs">${title}</h3>
+      <p class="font-body-sm text-body-sm text-on-surface-variant max-w-[280px] mx-auto">${desc}</p>
+    </div>
+    ${actionHtml||''}
+  </div>`;
+}
+
+function sectionHeader(iconName, title, bg, fg, right){
+  return `
+  <div class="flex items-center justify-between px-xs">
+    <div class="flex items-center gap-sm">
+      <div class="w-8 h-8 rounded-full ${bg} ${fg} flex items-center justify-center">${icon(iconName,'text-[18px]')}</div>
+      <h2 class="font-title-lg text-title-lg text-on-surface">${title}</h2>
+    </div>
+    ${right||''}
+  </div>`;
+}
+
+function fieldLabel(txt, forId){ return `<label class="font-label-md text-label-md text-on-surface-variant ml-xs" for="${forId}">${txt}</label>`; }
+
+function textInput(id, placeholder, type, value, extra){
+  return `<input class="w-full h-12 px-4 bg-surface-container rounded-xl font-body-md text-body-md text-on-surface placeholder:text-outline-variant focus:outline-none focus:ring-2 focus:ring-primary transition-all ${extra||''}" id="${id}" placeholder="${esc(placeholder||'')}" type="${type||'text'}" value="${esc(value||'')}"/>`;
+}
+function textArea(id, placeholder, value, rows){
+  return `<textarea class="w-full px-4 py-3 bg-surface-container rounded-xl font-body-md text-body-md text-on-surface placeholder:text-outline-variant focus:outline-none focus:ring-2 focus:ring-primary transition-all resize-none" id="${id}" rows="${rows||3}" placeholder="${esc(placeholder||'')}">${esc(value||'')}</textarea>`;
+}
+function selectInput(id, options, value){
+  return `<select class="w-full h-12 px-4 bg-surface-container rounded-xl font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary transition-all" id="${id}">
+    ${options.map(o=>`<option value="${esc(o.value)}" ${o.value===value?'selected':''}>${esc(o.label)}</option>`).join('')}
+  </select>`;
+}
+function primaryBtn(label, onclick, extra, iconName){
+  return `<button class="w-full h-12 rounded-full bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center gap-sm shadow-md active:scale-[0.98] transition-transform ${extra||''}" onclick="${onclick}">${iconName?icon(iconName,'text-[18px]'):''}<span>${label}</span></button>`;
+}
+function ghostBtn(label, onclick, extra, iconName){
+  return `<button class="h-11 px-md rounded-full bg-surface-container text-on-surface font-label-md text-label-md flex items-center justify-center gap-xs active:scale-[0.98] transition-transform ${extra||''}" onclick="${onclick}">${iconName?icon(iconName,'text-[18px]'):''}<span>${label}</span></button>`;
+}
+
+function badge(text, cls){
+  return `<span class="px-sm py-[2px] rounded-full font-label-md text-[11px] tracking-wide ${cls}">${esc(text)}</span>`;
+}
+
+function statusBadge(status){
+  const map = {
+    'Belum dikerjakan': 'bg-surface-container text-on-surface-variant',
+    'Sedang dikerjakan': 'bg-tertiary-container text-on-tertiary-container',
+    'Selesai': 'bg-primary-container text-on-primary-container',
+    'Terlambat': 'bg-error-container text-on-error-container',
+    'Belum selesai': 'bg-surface-container text-on-surface-variant',
+  };
+  return badge(status, map[status]||'bg-surface-container text-on-surface-variant');
+}
+
+// ---------- LAYOUT ----------
+function headerBar(title, opts){
+  opts = opts||{};
+  const unread = session.user ? DB.notifications.filter(n=>n.user_id===session.user.id && !n.is_read).length : 0;
+  return `
+  <header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+    <div class="h-16 px-margin-mobile flex items-center justify-between">
+      <div class="flex items-center gap-sm">
+        ${opts.back ? `<button class="mr-xs text-on-surface-variant active:scale-90 transition-transform" onclick="${opts.back}">${icon('arrow_back')}</button>` : `${icon('school','text-primary text-[28px]')}`}
+        <span class="font-headline-sm text-headline-sm tracking-tight text-primary">ClassApp</span>
+      </div>
+      <div class="flex items-center gap-md">
+        <h1 class="hidden sm:block font-title-lg text-title-lg">${title||''}</h1>
+        ${session.user ? `
+        <button class="relative text-on-surface-variant active:scale-90 transition-transform" onclick="go('notifikasi')">
+          ${icon('notifications')}
+          ${unread>0?`<span class="absolute -top-1 -right-1 bg-error text-on-error text-[10px] leading-none rounded-full min-w-[16px] h-4 px-1 flex items-center justify-center font-bold">${unread>9?'9+':unread}</span>`:''}
+        </button>
+        <button class="text-on-surface-variant active:scale-90 transition-transform" title="Mode gelap/terang" onclick="toggleDarkMode()">${icon(session.darkMode?'light_mode':'dark_mode')}</button>
+        <button class="w-8 h-8 rounded-full bg-primary flex items-center justify-center" onclick="go('profil')">${icon('person','text-on-primary text-[18px]')}</button>
+        ` : `<button class="text-on-surface-variant active:scale-90 transition-transform" title="Mode gelap/terang" onclick="toggleDarkMode()">${icon(session.darkMode?'light_mode':'dark_mode')}</button>`}
+      </div>
+    </div>
+  </header>`;
+}
+
+function navItem(path, iconName, label, active){
+  return `<a class="flex flex-col items-center justify-center gap-xs px-4 py-1 rounded-xl transition-colors ${active?'bg-secondary-container text-on-secondary-container font-bold':'text-on-surface-variant'}" href="javascript:void(0)" onclick="go('${path}')">
+    <span class="material-symbols-outlined ${active?'fill-icon':''}">${iconName}</span>
+    <span class="font-label-md text-label-md">${label}</span>
+  </a>`;
+}
+
+function bottomNav(){
+  if(!session.user) return '';
+  if(session.user.role==='guru'){
+    const items = [
+      ['dashboard-guru','dashboard','Dashboard'],
+      ['tugas-guru','assignment','Tugas'],
+      ['jadwal','calendar_today','Jadwal'],
+      ['piket','group_work','Piket'],
+      ['kelola','settings_suggest','Kelola'],
+    ];
+    return `<nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/80 backdrop-blur-xl shadow-[0_-1px_8px_rgba(0,0,0,0.04)]"><div class="flex justify-around items-center h-16">
+      ${items.map(([p,i,l])=>navItem(p,i,l,screen===p)).join('')}
+    </div></nav>`;
+  }
+  const items = [
+    ['home-siswa','home','Home'],
+    ['jadwal','event_note','Jadwal'],
+    ['tugas-siswa','task','Tugas'],
+    ['kelas-siswa','groups','Kelas'],
+    ['profil','account_circle','Profil'],
+  ];
+  return `<nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/80 backdrop-blur-xl shadow-[0_-1px_8px_rgba(0,0,0,0.04)]"><div class="flex justify-around items-center h-16">
+    ${items.map(([p,i,l])=>navItem(p,i,l,screen===p)).join('')}
+  </div></nav>`;
+}
+
+function shell(headerTitle, bodyHtml, opts){
+  opts = opts||{};
+  const hasNav = !!session.user;
+  return `
+  ${headerBar(headerTitle, opts)}
+  <main class="pt-16 min-h-screen bg-surface ${hasNav?'pb-24':'pb-8'}">${bodyHtml}</main>
+  ${bottomNav()}`;
+}
+
+// ---------- RENDER DISPATCH ----------
+const SCREENS = {
+  'checking-auth': screenCheckingAuth,
+  'login': screenLogin,
+  'register-siswa': screenRegisterSiswa,
+  'register-guru': screenRegisterGuru,
+  'buat-kelas': screenBuatKelas,
+  'dashboard-guru': screenDashboardGuru,
+  'home-siswa': screenHomeSiswa,
+  'kelas-siswa': screenKelasSiswa,
+  'tugas-guru': screenTugasGuru,
+  'tugas-guru-detail': screenTugasGuruDetail,
+  'tugas-siswa': screenTugasSiswa,
+  'tugas-siswa-detail': screenTugasSiswaDetail,
+  'pengumuman': screenPengumuman,
+  'jadwal': screenJadwal,
+  'piket': screenPiket,
+  'materi': screenMateri,
+  'kegiatan': screenKegiatan,
+  'notifikasi': screenNotifikasi,
+  'profil': screenProfil,
+  'kelola': screenKelola,
+  'custom-kelas': screenCustomKelas,
+  'anggota-kelas': screenAnggotaKelas,
+};
+
+function render(){
+  const app = document.getElementById('app');
+  const fn = SCREENS[screen] || screenLogin;
+  app.innerHTML = fn();
+  afterRender();
+}
+function afterRender(){
+  // Re-apply dark mode class in case of full reload
+  document.documentElement.classList.toggle('dark', !!session.darkMode);
+}
+
+// =========================================================================
+// AUTH SCREENS
+// =========================================================================
+function screenCheckingAuth(){
+  return `
+  <main class="min-h-screen bg-surface flex flex-col items-center justify-center gap-md">
+    <div class="w-14 h-14 rounded-full border-4 border-primary-container border-t-primary animate-spin"></div>
+    <p class="font-body-sm text-body-sm text-on-surface-variant">Memeriksa status masuk…</p>
+  </main>`;
+}
+
+function screenLogin(){
+  return `
+  ${headerBar('Masuk')}
+  <main class="pt-16 min-h-screen bg-surface pb-8">
+  <div class="flex flex-col w-full relative overflow-hidden">
+    <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-primary/5 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-0 left-0 -ml-16 -mb-16 w-64 h-64 bg-secondary/5 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="px-margin-mobile py-xl flex flex-col gap-lg w-full max-w-[400px] mx-auto relative z-10">
+      <div class="flex flex-col items-center text-center gap-sm mt-lg mb-sm">
+        <div class="w-16 h-16 bg-primary-container rounded-[20px] flex items-center justify-center mb-xs shadow-sm">${icon('school','text-[32px] text-on-primary-container')}</div>
+        <h2 class="font-headline-md-mobile text-headline-md-mobile text-on-surface">Selamat datang</h2>
+        <p class="font-body-sm text-body-sm text-on-surface-variant">Masuk untuk melanjutkan perjalanan belajarmu.</p>
+      </div>
+      <div class="bg-surface-container-lowest rounded-2xl shadow-sm p-lg flex flex-col gap-md relative">
+        <div class="flex flex-col gap-xs">
+          ${fieldLabel('Email','login-email')}
+          <div class="relative flex items-center">
+            ${icon('mail','absolute left-sm text-on-surface-variant pointer-events-none')}
+            <input class="w-full bg-surface-container hover:bg-surface-container-high focus:bg-surface-container-highest text-on-surface font-body-md rounded-xl py-sm pr-sm pl-[40px] outline-none transition-colors" id="login-email" placeholder="kamu@sekolah.edu" type="email"/>
+          </div>
+          <span class="font-body-sm text-body-sm text-error hidden" id="login-email-error"></span>
+        </div>
+        <div class="flex flex-col gap-xs">
+          ${fieldLabel('Sandi','login-password')}
+          <div class="relative flex items-center">
+            ${icon('lock','absolute left-sm text-on-surface-variant pointer-events-none')}
+            <input class="w-full bg-surface-container hover:bg-surface-container-high focus:bg-surface-container-highest text-on-surface font-body-md rounded-xl py-sm pr-sm pl-[40px] outline-none transition-colors" id="login-password" placeholder="••••••••" type="password"/>
+          </div>
+          <span class="font-body-sm text-body-sm text-error hidden" id="login-password-error"></span>
+        </div>
+        <button class="w-full bg-primary text-on-primary font-label-md text-label-md rounded-full py-md mt-sm shadow-md active:scale-[0.98] transition-transform flex items-center justify-center gap-xs disabled:opacity-60" id="login-submit-btn" onclick="doLogin()">
+          <span>Masuk</span>${icon('arrow_forward','text-[18px]')}
+        </button>
+      </div>
+      <div class="flex flex-col items-center gap-md mt-md">
+        <span class="font-body-sm text-body-sm text-outline">Belum punya akun ClassApp?</span>
+        <div class="flex flex-col sm:flex-row w-full gap-sm">
+          <button class="flex-1 bg-secondary-container text-on-secondary-container font-label-md text-label-md rounded-xl py-sm px-md flex items-center justify-center gap-sm active:scale-[0.98] transition-transform" onclick="go('register-siswa')">
+            ${icon('backpack','text-[20px]')}<span>Siswa</span>
+          </button>
+          <button class="flex-1 bg-tertiary-container text-on-tertiary-container font-label-md text-label-md rounded-xl py-sm px-md flex items-center justify-center gap-sm active:scale-[0.98] transition-transform" onclick="go('register-guru')">
+            ${icon('menu_book','text-[20px]')}<span>Guru</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  </main>`;
+}
+
+async function doLogin(){
+  if(authBusy) return;
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-password').value;
+  const eErr = document.getElementById('login-email-error');
+  const pErr = document.getElementById('login-password-error');
+  eErr.classList.add('hidden'); pErr.classList.add('hidden');
+  let ok = true;
+  if(!email){ eErr.textContent='Email wajib diisi.'; eErr.classList.remove('hidden'); ok=false; }
+  if(!pass){ pErr.textContent='Sandi wajib diisi.'; pErr.classList.remove('hidden'); ok=false; }
+  if(!ok) return;
+  if(!fbReady()){ pErr.textContent='Layanan belum siap, coba lagi sesaat lagi.'; pErr.classList.remove('hidden'); return; }
+  const btn = document.getElementById('login-submit-btn');
+  authBusy = true;
+  manualAuthFlow = true;
+  if(btn){ btn.disabled = true; btn.querySelector('span').textContent = 'Memproses…'; }
+  try{
+    const cred = await window.FB.signInWithEmailAndPassword(window.FB.auth, email, pass);
+    const userDoc = await fsGetDoc('users', cred.user.uid);
+    if(!userDoc || (userDoc.role!=='guru' && userDoc.role!=='siswa')){
+      await window.FB.signOut(window.FB.auth);
+      pErr.textContent='Akun ini tidak memiliki peran (role) yang valid. Hubungi admin sekolah.'; pErr.classList.remove('hidden');
+      return;
+    }
+    session.user = userDoc;
+    session.activeClassId = null;
+    await loadUserData();
+    if(userDoc.role==='guru'){
+      go(myOwnedClasses().length ? 'dashboard-guru' : 'buat-kelas');
+    } else {
+      go(myJoinedClasses().length ? 'home-siswa' : 'kelas-siswa');
+    }
+    toast(`Halo, ${userDoc.full_name} 👋`);
+  }catch(e){
+    console.error(e);
+    const map = {
+      'auth/invalid-email':'Format email tidak valid.',
+      'auth/user-not-found':'Email atau sandi salah.',
+      'auth/wrong-password':'Email atau sandi salah.',
+      'auth/invalid-credential':'Email atau sandi salah.',
+      'auth/too-many-requests':'Terlalu banyak percobaan. Coba lagi beberapa saat lagi.',
+      'auth/network-request-failed':'Tidak ada koneksi internet.',
+    };
+    pErr.textContent = map[e.code] || 'Gagal masuk. Periksa email dan sandi Anda.';
+    pErr.classList.remove('hidden');
+  }finally{
+    authBusy = false;
+    manualAuthFlow = false;
+    if(btn){ btn.disabled = false; if(btn.querySelector('span')) btn.querySelector('span').textContent='Masuk'; }
+  }
+}
+
+function screenRegisterSiswa(){
+  return shellAuth('Daftar Siswa', `
+  <div class="flex flex-col flex-1 px-margin-mobile pt-lg pb-xl max-w-md mx-auto w-full">
+    <div class="flex flex-col items-center mb-xl">
+      <div class="w-16 h-16 rounded-2xl bg-primary-container flex items-center justify-center mb-md">${icon('person_add','text-on-primary-container text-[32px]')}</div>
+      <h2 class="font-headline-md-mobile text-headline-md-mobile text-on-surface text-center mb-sm">Daftar sebagai Siswa</h2>
+      <p class="font-body-md text-body-md text-on-surface-variant text-center max-w-[280px]">Masukkan data dirimu dan kode kelas dari gurumu.</p>
+    </div>
+    <div class="flex flex-col gap-lg flex-1">
+      <div class="flex flex-col gap-xs">${fieldLabel('Nama Lengkap','rs-nama')}${textInput('rs-nama','Contoh: Budi Santoso')}</div>
+      <div class="flex flex-col gap-xs">${fieldLabel('Email','rs-email')}${textInput('rs-email','email@sekolah.edu','email')}</div>
+      <div class="flex flex-col gap-xs">${fieldLabel('Sandi','rs-pass')}${textInput('rs-pass','Minimal 6 karakter','password')}</div>
+      <div class="flex flex-col gap-xs">${fieldLabel('Kode Kelas','rs-code')}${textInput('rs-code','Masukkan kode dari guru','text','', 'uppercase tracking-widest font-mono')}</div>
+      <p class="font-body-sm text-body-sm h-5" id="rs-msg"></p>
+      ${primaryBtn('Daftar Sekarang','submitRegisterSiswa()',null,'arrow_forward')}
+      <div class="text-center mt-sm">
+        <p class="font-body-sm text-body-sm text-on-surface-variant">Sudah punya akun? <a class="font-label-md text-primary" href="javascript:void(0)" onclick="go('login')">Masuk di sini</a></p>
+      </div>
+    </div>
+  </div>`);
+}
+
+async function submitRegisterSiswa(){
+  if(authBusy) return;
+  const nama = document.getElementById('rs-nama').value.trim();
+  const email = document.getElementById('rs-email').value.trim();
+  const pass = document.getElementById('rs-pass').value;
+  const code = document.getElementById('rs-code').value.trim();
+  const msg = document.getElementById('rs-msg');
+  msg.className = 'font-body-sm text-body-sm h-5 text-error';
+  if(!nama || !email || !pass || !code){ msg.textContent='Semua kolom wajib diisi.'; return; }
+  if(!/^\S+@\S+\.\S+$/.test(email)){ msg.textContent='Format email tidak valid.'; return; }
+  if(pass.length<6){ msg.textContent='Sandi minimal 6 karakter.'; return; }
+  if(!fbReady()){ msg.textContent='Layanan belum siap, coba lagi sesaat lagi.'; return; }
+  authBusy = true;
+  manualAuthFlow = true;
+  msg.className = 'font-body-sm text-body-sm h-5 text-on-surface-variant';
+  msg.textContent = 'Memeriksa kode kelas…';
+  try{
+    // Validasi kode kelas SEBELUM akun dibuat
+    const kelas = await findClassByCodeFS(code);
+    if(!kelas){
+      msg.className = 'font-body-sm text-body-sm h-5 text-error';
+      msg.textContent='⚠️ Kode kelas tidak valid. Periksa kembali kode yang diberikan guru.';
+      return;
+    }
+    msg.textContent = 'Membuat akun…';
+    const cred = await window.FB.createUserWithEmailAndPassword(window.FB.auth, email, pass);
+    const user = {id:cred.user.uid, full_name:nama, email, role:'siswa', created_at:nowISO(), updated_at:nowISO()};
+    const okUser = await fsSet('users', user);
+    const member = {id:cred.user.uid+'_'+kelas.id, class_id:kelas.id, user_id:cred.user.uid, joined_at:nowISO(), status:'active'};
+    const okMember = await fsSet('class_members', member);
+    if(!okUser || !okMember){ msg.className='font-body-sm text-body-sm h-5 text-error'; msg.textContent='Gagal menyimpan data akun. Coba lagi.'; return; }
+    DB.users.push(user); DB.class_members.push(member);
+    session.user = user; session.activeClassId = kelas.id;
+    msg.className = 'font-body-sm text-body-sm h-5 text-primary';
+    msg.textContent = `🎉 Berhasil bergabung dengan ${kelas.class_name}!`;
+    await loadUserData();
+    setTimeout(()=>{ go('home-siswa'); toast(`🎉 Selamat datang, ${nama}. Kamu bergabung dengan ${kelas.class_name} — ${kelas.grade}.`); }, 500);
+  }catch(e){
+    console.error(e);
+    const map = {
+      'auth/email-already-in-use':'Email tersebut sudah terdaftar.',
+      'auth/invalid-email':'Format email tidak valid.',
+      'auth/weak-password':'Sandi minimal 6 karakter.',
+      'auth/network-request-failed':'Tidak ada koneksi internet.',
+    };
+    msg.className = 'font-body-sm text-body-sm h-5 text-error';
+    msg.textContent = map[e.code] || 'Gagal mendaftar. Coba lagi.';
+  }finally{
+    authBusy = false;
+    manualAuthFlow = false;
+  }
+}
+
+function screenRegisterGuru(){
+  return shellAuth('Daftar Guru', `
+  <div class="flex flex-col flex-1 px-margin-mobile pt-lg pb-xl max-w-md mx-auto w-full">
+    <div class="flex flex-col items-center mb-xl">
+      <div class="w-16 h-16 rounded-2xl bg-tertiary-container flex items-center justify-center mb-md">${icon('menu_book','text-on-tertiary-container text-[32px]')}</div>
+      <h2 class="font-headline-md-mobile text-headline-md-mobile text-on-surface text-center mb-sm">Daftar sebagai Guru</h2>
+      <p class="font-body-md text-body-md text-on-surface-variant text-center max-w-[280px]">Buat akun untuk mulai mengelola kelasmu.</p>
+    </div>
+    <div class="flex flex-col gap-lg flex-1">
+      <div class="flex flex-col gap-xs">${fieldLabel('Nama Lengkap','rg-nama')}${textInput('rg-nama','Contoh: Ibu Sri Wahyuni')}</div>
+      <div class="flex flex-col gap-xs">${fieldLabel('Email','rg-email')}${textInput('rg-email','guru@sekolah.edu','email')}</div>
+      <div class="flex flex-col gap-xs">${fieldLabel('Sandi','rg-pass')}${textInput('rg-pass','Minimal 6 karakter','password')}</div>
+      <p class="font-body-sm text-body-sm h-5 text-error" id="rg-msg"></p>
+      ${primaryBtn('Daftar Sekarang','submitRegisterGuru()',null,'arrow_forward')}
+      <div class="text-center mt-sm">
+        <p class="font-body-sm text-body-sm text-on-surface-variant">Sudah punya akun? <a class="font-label-md text-primary" href="javascript:void(0)" onclick="go('login')">Masuk di sini</a></p>
+      </div>
+    </div>
+  </div>`);
+}
+
+async function submitRegisterGuru(){
+  if(authBusy) return;
+  const nama = document.getElementById('rg-nama').value.trim();
+  const email = document.getElementById('rg-email').value.trim();
+  const pass = document.getElementById('rg-pass').value;
+  const msg = document.getElementById('rg-msg');
+  msg.textContent='';
+  if(!nama || !email || !pass){ msg.textContent='Semua kolom wajib diisi.'; return; }
+  if(!/^\S+@\S+\.\S+$/.test(email)){ msg.textContent='Format email tidak valid.'; return; }
+  if(pass.length<6){ msg.textContent='Sandi minimal 6 karakter.'; return; }
+  if(!fbReady()){ msg.textContent='Layanan belum siap, coba lagi sesaat lagi.'; return; }
+  authBusy = true;
+  manualAuthFlow = true;
+  msg.textContent = 'Membuat akun…';
+  try{
+    const cred = await window.FB.createUserWithEmailAndPassword(window.FB.auth, email, pass);
+    const user = {id:cred.user.uid, full_name:nama, email, role:'guru', created_at:nowISO(), updated_at:nowISO()};
+    const ok = await fsSet('users', user);
+    if(!ok){ msg.textContent='Gagal menyimpan data akun. Coba lagi.'; return; }
+    DB.users.push(user);
+    session.user = user;
+    await loadUserData();
+    toast(`Akun guru berhasil dibuat. Yuk buat kelas pertamamu!`);
+    go('buat-kelas');
+  }catch(e){
+    console.error(e);
+    const map = {
+      'auth/email-already-in-use':'Email tersebut sudah terdaftar.',
+      'auth/invalid-email':'Format email tidak valid.',
+      'auth/weak-password':'Sandi minimal 6 karakter.',
+      'auth/network-request-failed':'Tidak ada koneksi internet.',
+    };
+    msg.textContent = map[e.code] || 'Gagal mendaftar. Coba lagi.';
+  }finally{
+    authBusy = false;
+    manualAuthFlow = false;
+  }
+}
+
+function shellAuth(title, bodyHtml){
+  return `
+  ${headerBar(title,{back:"go('login')"})}
+  <main class="pt-16 min-h-screen bg-surface pb-8">
+    <div class="flex flex-col w-full h-full min-h-[calc(100vh-8rem)]">${bodyHtml}</div>
+  </main>`;
+}
+
+// =========================================================================
+// BUAT KELAS
+// =========================================================================
+function screenBuatKelas(){
+  const guru = session.user;
+  return `
+  ${headerBar('Buat Kelas')}
+  <main class="pt-16 min-h-screen bg-surface pb-8">
+  <div class="flex flex-col w-full pb-24">
+    <div class="relative w-full bg-surface-container-low px-margin-mobile py-xl rounded-b-[24px] overflow-hidden">
+      <div class="absolute -top-16 -right-16 w-48 h-48 bg-primary/5 rounded-full blur-2xl"></div>
+      <div class="relative z-10 flex flex-col items-center text-center">
+        <div class="w-16 h-16 rounded-2xl bg-primary-container text-on-primary-container flex items-center justify-center mb-md shadow-sm">${icon('add_business','text-[32px]')}</div>
+        <h2 class="font-headline-md-mobile text-headline-md-mobile text-on-surface mb-xs">Buat Kelas Baru</h2>
+        <p class="font-body-md text-body-md text-on-surface-variant max-w-[280px]">Mulai perjalanan belajarmu dengan membuat ruang kelas yang interaktif.</p>
+      </div>
+    </div>
+    <div class="px-margin-mobile mt-lg flex flex-col gap-lg">
+      <div class="bg-secondary-container/30 rounded-xl p-md flex items-start gap-md">
+        ${icon('info','text-secondary mt-xs')}
+        <div>
+          <p class="font-title-lg text-title-lg text-on-surface mb-xs">Kode Kelas</p>
+          <p class="font-body-sm text-body-sm text-on-surface-variant">Sistem akan otomatis membuat Kode Kelas Permanen yang dapat dibagikan ke siswa setelah kelas dibuat.</p>
+        </div>
+      </div>
+      <div class="bg-surface-container-lowest rounded-[20px] p-md shadow-[0_2px_8px_rgba(0,0,0,0.04)] flex flex-col gap-md relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-1 h-full bg-primary rounded-l-full"></div>
+        <h3 class="font-title-lg text-title-lg text-on-surface ml-sm">Informasi Dasar</h3>
+        <div class="flex flex-col gap-sm">${fieldLabel('Nama Kelas','bk-nama')}${textInput('bk-nama','Contoh: Matematika Kelas 10A')}</div>
+        <div class="grid grid-cols-2 gap-md">
+          <div class="flex flex-col gap-sm">${fieldLabel('Tingkat Kelas','bk-tingkat')}${textInput('bk-tingkat','Contoh: 10 / X MIPA 1')}</div>
+          <div class="flex flex-col gap-sm">${fieldLabel('Tahun Ajaran','bk-tahun')}${textInput('bk-tahun','2025/2026','text', defaultAcademicYear())}</div>
+        </div>
+        <div class="flex flex-col gap-sm">${fieldLabel('Nama Sekolah','bk-sekolah')}${textInput('bk-sekolah','Contoh: SMA Negeri 1 Jakarta')}</div>
+        <div class="flex flex-col gap-sm">${fieldLabel('Wali Kelas / Guru Pengampu','bk-wali')}${textInput('bk-wali','Nama Guru', 'text', guru.full_name)}</div>
+        <div class="flex flex-col gap-sm">${fieldLabel('Deskripsi Kelas (Opsional)','bk-desc')}${textArea('bk-desc','Tuliskan deskripsi singkat mengenai kelas ini...')}</div>
+      </div>
+      <div class="bg-surface-container-lowest rounded-[20px] p-md shadow-[0_2px_8px_rgba(0,0,0,0.04)] flex flex-col gap-md relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-1 h-full bg-tertiary rounded-l-full"></div>
+        <h3 class="font-title-lg text-title-lg text-on-surface ml-sm">Kustomisasi Tampilan</h3>
+        <div class="flex flex-col gap-sm">
+          <span class="font-label-md text-label-md text-on-surface-variant ml-xs">Banner Kelas (opsional, tempel URL gambar)</span>
+          ${textInput('bk-banner','https://...')}
+        </div>
+        <div class="flex flex-col gap-sm">
+          <span class="font-label-md text-label-md text-on-surface-variant ml-xs">Logo Kelas (opsional, tempel URL gambar)</span>
+          ${textInput('bk-logo','https://...')}
+        </div>
+        <div class="flex flex-col gap-sm">
+          <span class="font-label-md text-label-md text-on-surface-variant ml-xs">Warna Tema</span>
+          <div class="flex gap-sm">
+            ${['#2563eb','#4f46e5','#9333ea','#e11d48','#10b981','#f59e0b'].map((c,i)=>`
+              <label class="relative cursor-pointer shrink-0">
+                <input class="chip-check" name="bk-theme" type="radio" value="${c}" ${i===0?'checked':''}/>
+                <div class="w-10 h-10 rounded-full border-2 border-transparent" style="background:${c}" onclick="this.previousElementSibling.checked=true;document.querySelectorAll('#theme-swatches .swatch-ring').forEach(e=>e.classList.remove('ring-2','ring-offset-2'));this.classList.add('ring-2','ring-offset-2')"></div>
+              </label>`).join('')}
+          </div>
+        </div>
+      </div>
+      <p class="font-body-sm text-body-sm h-5 text-error" id="bk-msg"></p>
+      ${primaryBtn('Buat Kelas Sekarang','submitBuatKelas()',null,'add_circle')}
+    </div>
+  </div>
+  </main>`;
+}
+
+function defaultAcademicYear(){
+  const d = new Date(); const y = d.getFullYear();
+  const startY = d.getMonth() >= 5 ? y : y-1; // asumsikan tahun ajaran mulai ~Juli
+  return `${startY}/${startY+1}`;
+}
+
+async function submitBuatKelas(){
+  if(authBusy) return;
+  const nama = document.getElementById('bk-nama').value.trim();
+  const tingkat = document.getElementById('bk-tingkat').value.trim();
+  const tahun = document.getElementById('bk-tahun').value.trim();
+  const sekolah = document.getElementById('bk-sekolah').value.trim();
+  const wali = document.getElementById('bk-wali').value.trim();
+  const desc = document.getElementById('bk-desc').value.trim();
+  const banner = document.getElementById('bk-banner').value.trim();
+  const logo = document.getElementById('bk-logo').value.trim();
+  const themeInput = document.querySelector('input[name="bk-theme"]:checked');
+  const theme = themeInput ? themeInput.value : '#2563eb';
+  const msg = document.getElementById('bk-msg');
+  msg.textContent='';
+  if(!nama || !tingkat){ msg.textContent='Nama kelas dan tingkat kelas wajib diisi.'; return; }
+  if(!fbReady()){ msg.textContent='Layanan belum siap, coba lagi sesaat lagi.'; return; }
+  authBusy = true;
+  msg.textContent = 'Membuat kelas…';
+  try{
+    const code = await genClassCode();
+    const kelas = {
+      id: uid('cls'), class_name:nama, grade:tingkat, school_name:sekolah, homeroom_teacher:wali,
+      academic_year:tahun, description:desc, logo_url:logo||null, banner_url:banner||null, theme_color:theme,
+      class_code: code, teacher_id: session.user.id, created_by: session.user.id, created_at: nowISO(), updated_at: nowISO()
+    };
+    const ok = await fsSet('classes', kelas);
+    if(!ok){ msg.textContent='Gagal membuat kelas. Coba lagi.'; return; }
+    DB.classes.push(kelas);
+    session.activeClassId = kelas.id;
+    msg.textContent='';
+    showBuatKelasSuccess(kelas);
+  }catch(e){
+    console.error(e);
+    msg.textContent='Gagal membuat kelas. Coba lagi.';
+  }finally{
+    authBusy = false;
+  }
+}
+
+function showBuatKelasSuccess(kelas){
+  const overlay = document.createElement('div');
+  overlay.className = 'fixed inset-0 z-[200] modal-backdrop backdrop-blur-md flex flex-col items-center justify-center px-margin-mobile';
+  overlay.innerHTML = `
+    <div class="bg-surface-container-lowest rounded-3xl p-xl flex flex-col items-center text-center shadow-2xl max-w-sm w-full">
+      <div class="w-20 h-20 bg-primary-container text-on-primary-container rounded-full flex items-center justify-center mb-lg relative">
+        <div class="absolute inset-0 border-4 border-primary rounded-full animate-[ping_1.5s_cubic-bezier(0,0,0.2,1)_infinite]"></div>
+        ${icon('celebration','text-[40px]')}
+      </div>
+      <h2 class="font-headline-md text-headline-md text-on-surface mb-sm">Kelas Berhasil Dibuat!</h2>
+      <p class="font-body-md text-body-md text-on-surface-variant mb-xl">Bagikan kode ini ke siswamu agar mereka bisa bergabung ke ${esc(kelas.class_name)}.</p>
+      <div class="w-full bg-surface-container-low rounded-xl p-md mb-xl flex flex-col items-center">
+        <span class="font-label-md text-label-md text-on-surface-variant mb-xs">Kode Kelas Anda</span>
+        <div class="flex items-center gap-sm">
+          <span class="font-display-lg text-display-lg text-primary tracking-widest">${kelas.class_code}</span>
+          <button class="p-2 bg-surface-container rounded-full text-on-surface-variant active:bg-surface-variant transition-colors" onclick="copyText('${kelas.class_code}')">${icon('content_copy','text-[20px]')}</button>
+        </div>
+      </div>
+      <button class="w-full bg-primary text-on-primary py-3 rounded-full font-label-md text-label-md" id="lanjut-dashboard-btn">Lanjut ke Dashboard</button>
+    </div>`;
+  document.body.appendChild(overlay);
+  overlay.querySelector('#lanjut-dashboard-btn').onclick = ()=>{ overlay.remove(); go('dashboard-guru'); toast('Kelas siap digunakan!'); };
+}
+
+function copyText(txt){
+  navigator.clipboard?.writeText(txt).then(()=>toast('Kode disalin!')).catch(()=>toast('Gagal menyalin.','error'));
+}
+
+// =========================================================================
+// DASHBOARD GURU
+// =========================================================================
+function screenDashboardGuru(){
+  const owned = myOwnedClasses();
+  if(!owned.length){
+    return shell('Dashboard Guru', `
+    <div class="flex flex-col w-full gap-lg p-margin-mobile">
+      <div class="flex flex-col gap-xs mt-sm">
+        <h2 class="font-headline-md-mobile text-headline-md-mobile text-on-surface tracking-tight">👋 Halo, ${esc(session.user.full_name)}</h2>
+        <p class="font-body-md text-body-md text-on-surface-variant">Siap menginspirasi hari ini?</p>
+      </div>
+      ${emptyState('school','Belum ada kelas','Buat kelas pertamamu untuk mulai mengelola ruang belajar yang menyenangkan.', `<button class="px-lg py-md bg-primary text-on-primary font-label-md text-label-md rounded-full shadow-md flex items-center gap-sm active:scale-95 transition-all" onclick="go('buat-kelas')">${icon('add','text-[20px]')}<span>Buat Kelas Pertama</span></button>`)}
+    </div>`);
+  }
+  const classIds = owned.map(c=>c.id);
+  const siswaCount = new Set(DB.class_members.filter(m=>classIds.includes(m.class_id) && m.status==='active').map(m=>m.user_id)).size;
+  const tugasCount = DB.assignments.filter(a=>classIds.includes(a.class_id)).length;
+  const infoCount = DB.announcements.filter(a=>classIds.includes(a.class_id)).length;
+  const ac = activeClass();
+  return shell('Dashboard Guru', `
+  <div class="flex flex-col w-full gap-lg p-margin-mobile">
+    <div class="flex flex-col gap-xs mt-sm">
+      <h2 class="font-headline-md-mobile text-headline-md-mobile text-on-surface tracking-tight">👋 Halo, ${esc(session.user.full_name)}</h2>
+      <p class="font-body-md text-body-md text-on-surface-variant">Siap menginspirasi hari ini?</p>
+    </div>
+    ${owned.length>1 ? classSwitcher(owned) : `<div class="px-xs font-body-sm text-body-sm text-on-surface-variant">${icon('meeting_room','text-[16px] align-middle')} ${esc(ac.class_name)} • ${esc(ac.grade)} <span class="ml-sm font-mono text-primary">${ac.class_code}</span></div>`}
+    <div class="grid grid-cols-3 gap-sm">
+      <div class="flex flex-col p-md bg-primary-container text-on-primary-container rounded-xl shadow-sm relative overflow-hidden">
+        <div class="absolute -right-4 -top-4 opacity-10 pointer-events-none">${icon('groups','text-[64px] fill-icon')}</div>
+        <span class="font-display-lg text-display-lg mb-xs">${siswaCount}</span><span class="font-label-md text-label-md opacity-90">Siswa</span>
+      </div>
+      <div class="flex flex-col p-md bg-secondary-container text-on-secondary-container rounded-xl shadow-sm relative overflow-hidden">
+        <div class="absolute -right-4 -top-4 opacity-10 pointer-events-none">${icon('assignment','text-[64px] fill-icon')}</div>
+        <span class="font-display-lg text-display-lg mb-xs">${tugasCount}</span><span class="font-label-md text-label-md opacity-90">Tugas</span>
+      </div>
+      <div class="flex flex-col p-md bg-tertiary-container text-on-tertiary-container rounded-xl shadow-sm relative overflow-hidden">
+        <div class="absolute -right-4 -top-4 opacity-10 pointer-events-none">${icon('campaign','text-[64px] fill-icon')}</div>
+        <span class="font-display-lg text-display-lg mb-xs">${infoCount}</span><span class="font-label-md text-label-md opacity-90">Info</span>
+      </div>
+    </div>
+    <div class="flex flex-col gap-md">
+      <h3 class="font-title-lg text-title-lg text-on-surface">Aksi Cepat</h3>
+      <div class="grid grid-cols-4 gap-sm">
+        ${quickAction('assignment_add','primary-fixed','on-primary-fixed','Tugas',"go('tugas-guru')")}
+        ${quickAction('add_alert','secondary-fixed','on-secondary-fixed','Info',"go('pengumuman')")}
+        ${quickAction('edit_calendar','tertiary-fixed','on-tertiary-fixed','Jadwal',"go('jadwal')")}
+        ${quickAction('cleaning_services','error-container','on-error-container','Piket',"go('piket')")}
+      </div>
+    </div>
+    <div class="flex flex-col gap-md">
+      <h3 class="font-title-lg text-title-lg text-on-surface">Kelola Kelas</h3>
+      <div class="grid grid-cols-3 gap-sm">
+        ${quickAction('menu_book','primary-fixed','on-primary-fixed','Materi',"go('materi')")}
+        ${quickAction('celebration','secondary-fixed','on-secondary-fixed','Kegiatan',"go('kegiatan')")}
+        ${quickAction('groups','tertiary-fixed','on-tertiary-fixed','Anggota',"go('anggota-kelas')")}
+      </div>
+    </div>
+    ${!tugasCount && !infoCount ? emptyState('emoji_objects','Mulai isi kelasmu','Tambahkan tugas, pengumuman, jadwal, atau piket agar siswa mulai melihat aktivitas kelas.', '') : ''}
+  </div>`);
+}
+
+function quickAction(iconName,bg,fg,label,onclick){
+  return `<button class="flex flex-col items-center justify-center gap-xs p-sm bg-surface-container-lowest rounded-xl shadow-[0_2px_8px_rgba(0,0,0,0.04)] active:bg-surface-container transition-colors" onclick="${onclick}">
+    <div class="w-10 h-10 rounded-full bg-${bg} flex items-center justify-center text-${fg}">${icon(iconName,'text-[20px]')}</div>
+    <span class="font-label-md text-label-md text-on-surface">${label}</span>
+  </button>`;
+}
+
+function classSwitcher(list){
+  const ac = activeClass();
+  return `<div class="flex gap-sm overflow-x-auto pb-1 px-xs">
+    ${list.map(c=>`<button class="shrink-0 px-md py-sm rounded-full font-label-md text-label-md flex items-center gap-xs transition-colors ${c.id===ac.id?'bg-primary text-on-primary':'bg-surface-container text-on-surface-variant'}" onclick="session.activeClassId='${c.id}';render();">${esc(c.class_name)}</button>`).join('')}
+  </div>`;
+}
+
+// =========================================================================
+// HOME SISWA
+// =========================================================================
+function screenHomeSiswa(){
+  const joined = myJoinedClasses();
+  if(!joined.length){
+    return shell('Beranda Siswa', `
+    <div class="flex flex-col w-full gap-lg pb-xl px-margin-mobile">
+      <div class="relative w-full rounded-2xl bg-primary-container text-on-primary-container p-lg shadow-sm overflow-hidden mt-md">
+        <span class="font-headline-sm text-headline-sm block mb-xs">👋 Halo, ${esc(session.user.full_name)}</span>
+        <p class="font-body-sm text-body-sm opacity-90">Kamu belum tergabung di kelas manapun.</p>
+      </div>
+      ${emptyState('groups','Belum ada kelas','Masukkan kode kelas dari gurumu untuk mulai bergabung.', `<button class="px-lg py-md bg-primary text-on-primary font-label-md text-label-md rounded-full shadow-md flex items-center gap-sm active:scale-95 transition-all" onclick="go('kelas-siswa')">${icon('add','text-[20px]')}<span>Gabung Kelas</span></button>`)}
+    </div>`);
+  }
+  const ac = activeClass();
+  const pengumuman = DB.announcements.filter(a=>a.class_id===ac.id).sort((a,b)=>b.created_at.localeCompare(a.created_at));
+  const tugas = DB.assignments.filter(a=>a.class_id===ac.id);
+  const jadwalHariIni = DB.class_schedules.filter(s=>s.class_id===ac.id && s.day_of_week===todayName()).sort((a,b)=>a.start_time.localeCompare(b.start_time));
+  const piketHariIni = piketHariIniList(ac.id);
+
+  return shell('Beranda Siswa', `
+  <div class="flex flex-col w-full gap-lg pb-xl px-margin-mobile">
+    <div class="relative w-full rounded-2xl bg-primary-container text-on-primary-container p-lg shadow-sm overflow-hidden mt-md">
+      <div class="relative z-10">
+        <span class="font-headline-sm text-headline-sm block mb-xs">👋 Halo, ${esc(session.user.full_name)}</span>
+        <p class="font-body-sm text-body-sm opacity-90">${esc(ac.class_name)} • ${esc(ac.grade)}</p>
+      </div>
+    </div>
+    ${joined.length>1 ? classSwitcher(joined) : ''}
+    ${sectionHeader('campaign','Pengumuman','bg-secondary-container','text-on-secondary-container', `<button class="font-label-md text-label-md text-primary" onclick="go('pengumuman')">Lihat semua</button>`)}
+    ${pengumuman.length ? pengumuman.slice(0,2).map(pengumumanCard).join('') : emptyState('campaign','Belum ada pengumuman','Belum ada info baru dari sekolah atau guru saat ini. Cek lagi nanti ya!')}
+
+    ${sectionHeader('assignment','Tugas Mendatang','bg-tertiary-container','text-on-tertiary-container', `<button class="font-label-md text-label-md text-primary" onclick="go('tugas-siswa')">Lihat semua</button>`)}
+    ${tugas.length ? tugas.slice(0,2).map(t=>tugasCardSiswa(t)).join('') : emptyState('task_alt','Hore! Belum ada tugas','Semua tugas sudah beres atau belum ada tugas baru. Waktunya bersantai!')}
+
+    ${sectionHeader('event_note','Jadwal Hari Ini','bg-primary-fixed','text-on-primary-fixed')}
+    ${jadwalHariIni.length ? `<div class="flex flex-col gap-sm">${jadwalHariIni.map(jadwalCard).join('')}</div>` : emptyState('event_busy','Belum ada jadwal','Mungkin hari ini libur atau jadwal belum diatur. Selamat menikmati harimu!')}
+
+    ${sectionHeader('cleaning_services','Piket Hari Ini','bg-surface-variant','text-on-surface-variant')}
+    ${piketHariIni.length ? `<div class="flex flex-col gap-sm">${piketHariIni.map(p=>piketRow(p, ac.id)).join('')}</div>` : emptyState('cleaning_services','Kelas sudah bersih!','Kamu tidak ada jadwal piket hari ini. Terima kasih yang sudah piket!')}
+  </div>`);
+}
+
+function pengumumanCard(a){
+  const cat = {'Umum':'bg-surface-container text-on-surface-variant','Tugas':'bg-tertiary-container text-on-tertiary-container','Ujian':'bg-error-container text-on-error-container','Kegiatan':'bg-secondary-container text-on-secondary-container','Penting':'bg-primary-container text-on-primary-container'}[a.category]||'bg-surface-container text-on-surface-variant';
+  return `<div class="w-full bg-surface-container-lowest shadow-sm rounded-2xl p-md flex flex-col gap-xs">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-xs">${a.is_pinned?icon('push_pin','text-[16px] text-primary'):''}${badge(a.category,cat)}</div>
+      <span class="font-body-sm text-body-sm text-on-surface-variant">${fmtDate(a.created_at)}</span>
+    </div>
+    <h4 class="font-title-lg text-title-lg text-on-surface">${esc(a.title)}</h4>
+    <p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2">${esc(a.content)}</p>
+  </div>`;
+}
+
+function tugasCardSiswa(t){
+  const status = getSubmissionStatus(t);
+  return `<div class="w-full bg-surface-container-lowest shadow-sm rounded-2xl p-md flex flex-col gap-xs cursor-pointer" onclick="go('tugas-siswa-detail',{id:'${t.id}'})">
+    <div class="flex items-center justify-between">
+      <span class="font-label-md text-label-md text-primary">${esc(t.subject||'Umum')}</span>
+      ${statusBadge(status)}
+    </div>
+    <h4 class="font-title-lg text-title-lg text-on-surface">${esc(t.title)}</h4>
+    <p class="font-body-sm text-body-sm text-on-surface-variant">${icon('schedule','text-[14px] align-middle')} Deadline: ${fmtDateTime(t.deadline)}</p>
+  </div>`;
+}
+
+function jadwalCard(s){
+  return `<div class="w-full bg-surface-container-lowest shadow-sm rounded-2xl p-md flex items-center gap-md">
+    <div class="w-12 h-12 rounded-xl bg-primary-fixed text-on-primary-fixed flex flex-col items-center justify-center shrink-0">
+      <span class="font-label-md text-label-md">${s.start_time}</span>
+    </div>
+    <div class="flex-1">
+      <h4 class="font-title-lg text-title-lg text-on-surface">${esc(s.subject)}</h4>
+      <p class="font-body-sm text-body-sm text-on-surface-variant">${esc(s.teacher_name||'-')}${s.room?(' • Ruang '+esc(s.room)):''} • ${s.start_time}–${s.end_time}</p>
+    </div>
+  </div>`;
+}
+
+// ---------- PIKET helpers ----------
+function piketHariIniList(classId){
+  const today = todayName();
+  const schedules = DB.duty_schedules.filter(d=>d.class_id===classId && d.active && d.day_of_week===today);
+  const out = [];
+  schedules.forEach(sch=>{
+    const assigns = DB.duty_assignments.filter(a=>a.duty_schedule_id===sch.id);
+    assigns.forEach(a=>{
+      const student = DB.users.find(u=>u.id===a.student_id);
+      if(student) out.push({schedule:sch, student});
+    });
+  });
+  return out;
+}
+function todayDateKey(){ const d=new Date(); return d.toISOString().slice(0,10); }
+function getDutyRecordStatus(classId, studentId){
+  const rec = DB.duty_records.find(r=>r.class_id===classId && r.student_id===studentId && r.duty_date===todayDateKey());
+  return rec ? rec.status : 'Belum selesai';
+}
+function piketRow(p, classId){
+  const status = getDutyRecordStatus(classId, p.student.id);
+  const isMe = session.user && session.user.id===p.student.id;
+  const others = piketHariIniList(classId).filter(x=>x.student.id!==p.student.id).map(x=>x.student.full_name).join(', ');
+  return `<div class="w-full bg-surface-container-lowest shadow-sm rounded-2xl p-md flex items-center gap-md">
+    <div class="w-10 h-10 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">${icon('person')}</div>
+    <div class="flex-1">
+      <h4 class="font-title-lg text-title-lg text-on-surface">${esc(p.student.full_name)}</h4>
+      ${others?`<p class="font-body-sm text-body-sm text-on-surface-variant">Bersama ${esc(others)}</p>`:''}
+    </div>
+    ${statusBadge(status)}
+    ${isMe && status!=='Selesai' ? `<button class="ml-sm h-9 px-sm rounded-full bg-primary text-on-primary font-label-md text-label-md flex items-center gap-xs" onclick="tandaiPiketSelesai('${classId}')">${icon('check','text-[16px]')}Selesai</button>` : ''}
+  </div>`;
+}
+function tandaiPiketSelesai(classId){
+  const key = todayDateKey();
+  let rec = DB.duty_records.find(r=>r.class_id===classId && r.student_id===session.user.id && r.duty_date===key);
+  if(!rec){ rec = {id:classId+'_'+session.user.id+'_'+key, class_id:classId, duty_date:key, student_id:session.user.id, status:'Belum selesai', completed_at:null}; DB.duty_records.push(rec); }
+  rec.status = 'Selesai'; rec.completed_at = nowISO();
+  render();
+  fsSet('duty_records', rec).then(ok=>{ if(ok) toast('Piket ditandai selesai. Terima kasih! 🧹'); });
+}
+
+function getSubmissionStatus(t){
+  const sub = DB.submissions.find(s=>s.assignment_id===t.id && s.student_id===session.user.id);
+  if(sub && sub.status==='submitted') return 'Selesai';
+  if(sub && sub.status==='draft') return 'Sedang dikerjakan';
+  if(new Date(t.deadline) < new Date()) return 'Terlambat';
+  return 'Belum dikerjakan';
+}
+
+// =========================================================================
+// KELAS SISWA (join / switch)
+// =========================================================================
+function screenKelasSiswa(){
+  const joined = myJoinedClasses();
+  const ac = activeClass();
+  return shell('Kelas Saya', `
+  <div class="flex flex-col w-full gap-lg pb-xl px-margin-mobile pt-md">
+    <div class="bg-surface-container-lowest rounded-2xl shadow-sm p-md flex flex-col gap-sm">
+      <h3 class="font-title-lg text-title-lg text-on-surface">Gabung Kelas Baru</h3>
+      <div class="flex gap-sm">
+        ${textInput('ks-code','Masukkan kode kelas','text','','uppercase tracking-widest font-mono flex-1')}
+        <button class="h-12 px-md rounded-xl bg-primary text-on-primary font-label-md text-label-md" onclick="joinClassByCode()">Gabung</button>
+      </div>
+      <p class="font-body-sm text-body-sm h-5 text-error" id="ks-msg"></p>
+    </div>
+    <div class="flex flex-col gap-sm">
+      <h3 class="font-title-lg text-title-lg text-on-surface px-xs">Kelas Saya</h3>
+      ${joined.length ? joined.map(c=>classListCard(c, ac && c.id===ac.id)).join('') : emptyState('groups','Belum ada kelas lain.','Masukkan kode kelas di atas untuk bergabung.')}
+    </div>
+  </div>`);
+}
+
+function classListCard(c, isActive){
+  const memberCount = classMembers(c.id).length;
+  return `<div class="w-full bg-surface-container-lowest shadow-sm rounded-2xl p-md flex items-center gap-md ${isActive?'ring-2 ring-primary':''}" onclick="session.activeClassId='${c.id}';render();toast('Kelas aktif: ${esc(c.class_name)}')">
+    <div class="w-12 h-12 rounded-xl flex items-center justify-center text-white shrink-0" style="background:${c.theme_color||'#2563eb'}">${icon('school')}</div>
+    <div class="flex-1">
+      <h4 class="font-title-lg text-title-lg text-on-surface">${esc(c.class_name)}</h4>
+      <p class="font-body-sm text-body-sm text-on-surface-variant">${esc(c.grade)} • ${esc(c.school_name||'-')} • ${memberCount} anggota</p>
+    </div>
+    ${isActive?badge('Aktif','bg-primary-container text-on-primary-container'):''}
+  </div>`;
+}
+
+async function joinClassByCode(){
+  if(authBusy) return;
+  const code = document.getElementById('ks-code').value.trim();
+  const msg = document.getElementById('ks-msg');
+  msg.textContent='';
+  if(!code){ msg.textContent='Masukkan kode kelas.'; return; }
+  if(!fbReady()){ msg.textContent='Layanan belum siap, coba lagi sesaat lagi.'; return; }
+  authBusy = true;
+  try{
+    const kelas = await findClassByCodeFS(code);
+    if(!kelas){ msg.textContent='⚠️ Kode kelas tidak valid. Periksa kembali kode yang diberikan guru.'; return; }
+    const existing = await fsQueryWhere('class_members','user_id','==',session.user.id);
+    if(existing.some(m=>m.class_id===kelas.id && m.status==='active')){
+      msg.textContent='Kamu sudah tergabung di kelas ini.'; return;
+    }
+    const member = {id:session.user.id+'_'+kelas.id, class_id:kelas.id, user_id:session.user.id, joined_at:nowISO(), status:'active'};
+    const ok = await fsSet('class_members', member);
+    if(!ok){ msg.textContent='Gagal bergabung ke kelas. Coba lagi.'; return; }
+    session.activeClassId = kelas.id;
+    await loadUserData();
+    toast(`🎉 Bergabung dengan ${kelas.class_name}`);
+    go('home-siswa');
+  }catch(e){
+    console.error(e);
+    msg.textContent='Gagal bergabung ke kelas. Coba lagi.';
+  }finally{
+    authBusy = false;
+  }
+}
+
+// =========================================================================
+// TUGAS
+// =========================================================================
+function screenTugasGuru(){
+  const ac = activeClass();
+  if(!ac) return shell('Tugas', emptyClassState());
+  const list = DB.assignments.filter(a=>a.class_id===ac.id).sort((a,b)=>b.created_at.localeCompare(a.created_at));
+  return shell('Tugas', `
+  <div class="flex flex-col w-full gap-lg pb-xl px-margin-mobile pt-md">
+    <button class="w-full h-12 rounded-full bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center gap-xs" onclick="openTugasForm()">${icon('add')}Buat Tugas Baru</button>
+    <div id="tugas-form-holder"></div>
+    <div class="flex flex-col gap-sm">
+      ${list.length ? list.map(t=>tugasCardGuru(t)).join('') : emptyState('assignment','📝 Belum ada tugas.','Buat tugas pertama untuk kelas ini.')}
+    </div>
+  </div>`);
+}
+
+function emptyClassState(){
+  return `<div class="p-margin-mobile">${emptyState('school','Belum ada kelas aktif','Buat kelas terlebih dahulu untuk mengakses fitur ini.', `<button class="px-lg py-md bg-primary text-on-primary font-label-md text-label-md rounded-full shadow-md" onclick="go('buat-kelas')">Buat Kelas</button>`)}</div>`;
+}
+
+function openTugasForm(){
+  document.getElementById('tugas-form-holder').innerHTML = `
+  <div class="bg-surface-container-lowest rounded-2xl shadow-sm p-md flex flex-col gap-sm">
+    <h3 class="font-title-lg text-title-lg text-on-surface">Tugas Baru</h3>
+    ${fieldLabel('Judul','tg-judul')}${textInput('tg-judul','Judul tugas')}
+    ${fieldLabel('Mata Pelajaran','tg-mapel')}${textInput('tg-mapel','Contoh: Matematika')}
+    ${fieldLabel('Deskripsi','tg-desc')}${textArea('tg-desc','Deskripsi singkat')}
+    ${fieldLabel('Instruksi','tg-instruksi')}${textArea('tg-instruksi','Instruksi pengerjaan')}
+    ${fieldLabel('Deadline','tg-deadline')}<input class="w-full h-12 px-4 bg-surface-container rounded-xl font-body-md text-on-surface" id="tg-deadline" type="datetime-local"/>
+    ${fieldLabel('Lampiran (URL, opsional)','tg-lampiran')}${textInput('tg-lampiran','https://...')}
+    <div class="flex gap-sm mt-sm">
+      <button class="flex-1 h-11 rounded-full bg-primary text-on-primary font-label-md text-label-md" onclick="submitTugas()">Simpan</button>
+      <button class="flex-1 h-11 rounded-full bg-surface-container text-on-surface font-label-md text-label-md" onclick="document.getElementById('tugas-form-holder').innerHTML=''">Batal</button>
+    </div>
+  </div>`;
+}
+
+function submitTugas(){
+  const ac = activeClass();
+  const judul = document.getElementById('tg-judul').value.trim();
+  const mapel = document.getElementById('tg-mapel').value.trim();
+  const desc = document.getElementById('tg-desc').value.trim();
+  const instruksi = document.getElementById('tg-instruksi').value.trim();
+  const deadline = document.getElementById('tg-deadline').value;
+  const lampiran = document.getElementById('tg-lampiran').value.trim();
+  if(!judul || !deadline){ toast('Judul dan deadline wajib diisi.','error'); return; }
+  const t = {id:uid('asg'), class_id:ac.id, created_by:session.user.id, title:judul, subject:mapel, description:desc, instructions:instruksi, deadline:new Date(deadline).toISOString(), attachment_url:lampiran||null, created_at:nowISO()};
+  DB.assignments.push(t);
+  document.getElementById('tugas-form-holder').innerHTML='';
+  render();
+  fsSet('assignments', t).then(ok=>{
+    if(ok){ notifyClassMembers(ac.id, 'tugas', 'Tugas baru: '+judul, 'Deadline '+fmtDateTime(t.deadline), t.id); toast('Tugas berhasil dibuat.'); }
+  });
+}
+
+function tugasCardGuru(t){
+  const members = classMembers(t.class_id);
+  const selesai = members.filter(m=>{
+    const s = DB.submissions.find(x=>x.assignment_id===t.id && x.student_id===m.user_id);
+    return s && s.status==='submitted';
+  }).length;
+  return `<div class="w-full bg-surface-container-lowest shadow-sm rounded-2xl p-md flex flex-col gap-xs cursor-pointer" onclick="go('tugas-guru-detail',{id:'${t.id}'})">
+    <div class="flex items-center justify-between">
+      <span class="font-label-md text-label-md text-primary">${esc(t.subject||'Umum')}</span>
+      <span class="font-body-sm text-body-sm text-on-surface-variant">${fmtDateTime(t.deadline)}</span>
+    </div>
+    <h4 class="font-title-lg text-title-lg text-on-surface">${esc(t.title)}</h4>
+    <p class="font-body-sm text-body-sm text-on-surface-variant">${selesai}/${members.length} siswa sudah mengumpulkan</p>
+  </div>`;
+}
+
+function screenTugasGuruDetail(){
+  const t = DB.assignments.find(a=>a.id===params.id);
+  if(!t) return shell('Tugas', emptyState('error','Tugas tidak ditemukan','Kembali ke daftar tugas.'));
+  const members = classMembers(t.class_id);
+  return shell('Detail Tugas', `
+  <div class="flex flex-col w-full gap-lg pb-xl px-margin-mobile pt-md">
+    <button class="self-start font-label-md text-label-md text-primary flex items-center gap-xs" onclick="go('tugas-guru')">${icon('arrow_back','text-[18px]')}Kembali</button>
+    <div class="bg-surface-container-lowest rounded-2xl shadow-sm p-md flex flex-col gap-xs">
+      <span class="font-label-md text-label-md text-primary">${esc(t.subject||'Umum')}</span>
+      <h2 class="font-headline-sm text-headline-sm text-on-surface">${esc(t.title)}</h2>
+      <p class="font-body-md text-body-md text-on-surface-variant">${esc(t.description||'-')}</p>
+      ${t.instructions?`<p class="font-body-sm text-body-sm text-on-surface-variant mt-xs"><b>Instruksi:</b> ${esc(t.instructions)}</p>`:''}
+      <p class="font-body-sm text-body-sm text-on-surface-variant">${icon('schedule','text-[14px] align-middle')} Deadline: ${fmtDateTime(t.deadline)}</p>
+      ${t.attachment_url?`<a class="font-label-md text-label-md text-primary" href="${esc(t.attachment_url)}" target="_blank">Lihat lampiran</a>`:''}
+    </div>
+    <h3 class="font-title-lg text-title-lg text-on-surface px-xs">Status Pengumpulan Siswa</h3>
+    <div class="flex flex-col gap-sm">
+      ${members.length ? members.map(m=>{
+        const sub = DB.submissions.find(s=>s.assignment_id===t.id && s.student_id===m.user_id);
+        const status = sub && sub.status==='submitted' ? 'Selesai' : (new Date(t.deadline)<new Date() ? 'Terlambat' : 'Belum dikerjakan');
+        return `<div class="w-full bg-surface-container-lowest shadow-sm rounded-2xl p-md flex items-center gap-md">
+          <div class="w-9 h-9 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center">${icon('person')}</div>
+          <div class="flex-1"><h4 class="font-title-lg text-title-lg text-on-surface">${esc(m.user.full_name)}</h4>${sub?`<p class="font-body-sm text-body-sm text-on-surface-variant">Dikumpulkan ${fmtDateTime(sub.submitted_at)}</p>`:''}</div>
+          ${statusBadge(status)}
+        </div>`;
+      }).join('') : emptyState('groups','Belum ada anggota kelas','Bagikan kode kelas ke siswa terlebih dahulu.')}
+    </div>
+  </div>`);
+}
+
+function screenTugasSiswa(){
+  const ac = activeClass();
+  if(!ac) return shell('Tugas', emptyClassState());
+  const list = DB.assignments.filter(a=>a.class_id===ac.id).sort((a,b)=>a.deadline.localeCompare(b.deadline));
+  return shell('Tugas', `
+  <div class="flex flex-col w-full gap-sm pb-xl px-margin-mobile pt-md">
+    ${list.length ? list.map(tugasCardSiswa).join('') : emptyState('task_alt','📝 Belum ada tugas.','Tugas dari guru akan muncul di sini.')}
+  </div>`);
+}
+
+function screenTugasSiswaDetail(){
+  const t = DB.assignments.find(a=>a.id===params.id);
+  if(!t) return shell('Tugas', emptyState('error','Tugas tidak ditemukan','Kembali ke daftar tugas.'));
+  const sub = DB.submissions.find(s=>s.assignment_id===t.id && s.student_id===session.user.id);
+  const status = getSubmissionStatus(t);
+  return shell('Detail Tugas', `
+  <div class="flex flex-col w-full gap-lg pb-xl px-margin-mobile pt-md">
+    <button class="self-start font-label-md text-label-md text-primary flex items-center gap-xs" onclick="go('tugas-siswa')">${icon('arrow_back','text-[18px]')}Kembali</button>
+    <div class="bg-surface-container-lowest rounded-2xl shadow-sm p-md flex flex-col gap-xs">
+      <div class="flex items-center justify-between"><span class="font-label-md text-label-md text-primary">${esc(t.subject||'Umum')}</span>${statusBadge(status)}</div>
+      <h2 class="font-headline-sm text-headline-sm text-on-surface">${esc(t.title)}</h2>
+      <p class="font-body-md text-body-md text-on-surface-variant">${esc(t.description||'-')}</p>
+      ${t.instructions?`<p class="font-body-sm text-body-sm text-on-surface-variant mt-xs"><b>Instruksi:</b> ${esc(t.instructions)}</p>`:''}
+      <p class="font-body-sm text-body-sm text-on-surface-variant">${icon('schedule','text-[14px] align-middle')} Deadline: ${fmtDateTime(t.deadline)}</p>
+      ${t.attachment_url?`<a class="font-label-md text-label-md text-primary" href="${esc(t.attachment_url)}" target="_blank">Lihat lampiran guru</a>`:''}
+    </div>
+    <div class="bg-surface-container-lowest rounded-2xl shadow-sm p-md flex flex-col gap-sm">
+      <h3 class="font-title-lg text-title-lg text-on-surface">Jawaban Kamu</h3>
+      ${textArea('sub-answer','Tulis jawabanmu di sini...', sub?sub.answer:'', 4)}
+      ${fieldLabel('Lampiran (URL, opsional)','sub-attach')}${textInput('sub-attach','https://...', 'text', sub?sub.attachment_url:'')}
+      <div class="flex gap-sm mt-xs">
+        <button class="flex-1 h-11 rounded-full bg-surface-container text-on-surface font-label-md text-label-md" onclick="saveSubmission('${t.id}','draft')">Simpan Draft</button>
+        <button class="flex-1 h-11 rounded-full bg-primary text-on-primary font-label-md text-label-md" onclick="saveSubmission('${t.id}','submitted')">Kumpulkan</button>
+      </div>
+    </div>
+  </div>`);
+}
+
+function saveSubmission(assignmentId, status){
+  const answer = document.getElementById('sub-answer').value.trim();
+  const attach = document.getElementById('sub-attach').value.trim();
+  let sub = DB.submissions.find(s=>s.assignment_id===assignmentId && s.student_id===session.user.id);
+  if(!sub){ sub = {id:assignmentId+'_'+session.user.id, assignment_id:assignmentId, student_id:session.user.id, answer:'', attachment_url:null, status:'draft', submitted_at:null, graded_at:null, grade:null}; DB.submissions.push(sub); }
+  sub.answer = answer; sub.attachment_url = attach||null; sub.status = status;
+  if(status==='submitted') sub.submitted_at = nowISO();
+  render();
+  fsSet('submissions', sub).then(ok=>{
+    if(ok) toast(status==='submitted' ? 'Tugas dikumpulkan! 🎉' : 'Draft disimpan.');
+  });
+}
+
+// =========================================================================
+// PENGUMUMAN
+// =========================================================================
+function screenPengumuman(){
+  const ac = activeClass();
+  if(!ac) return shell('Pengumuman', emptyClassState());
+  const isGuru = session.user.role==='guru';
+  const list = DB.announcements.filter(a=>a.class_id===ac.id).sort((a,b)=>(b.is_pinned-a.is_pinned) || b.created_at.localeCompare(a.created_at));
+  return shell('Pengumuman', `
+  <div class="flex flex-col w-full gap-lg pb-xl px-margin-mobile pt-md">
+    ${isGuru?`<button class="w-full h-12 rounded-full bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center gap-xs" onclick="openPengumumanForm()">${icon('add')}Buat Pengumuman</button>`:''}
+    <div id="pengumuman-form-holder"></div>
+    <div class="flex flex-col gap-sm">
+      ${list.length ? list.map(pengumumanCard).join('') : emptyState('campaign','📢 Belum ada pengumuman.','Pengumuman dari guru akan muncul di sini.')}
+    </div>
+  </div>`);
+}
+
+function openPengumumanForm(){
+  document.getElementById('pengumuman-form-holder').innerHTML = `
+  <div class="bg-surface-container-lowest rounded-2xl shadow-sm p-md flex flex-col gap-sm">
+    <h3 class="font-title-lg text-title-lg text-on-surface">Pengumuman Baru</h3>
+    ${fieldLabel('Judul','pg-judul')}${textInput('pg-judul','Judul pengumuman')}
+    ${fieldLabel('Isi','pg-isi')}${textArea('pg-isi','Isi pengumuman')}
+    ${fieldLabel('Kategori','pg-kategori')}${selectInput('pg-kategori',[{value:'Umum',label:'Umum'},{value:'Tugas',label:'Tugas'},{value:'Ujian',label:'Ujian'},{value:'Kegiatan',label:'Kegiatan'},{value:'Penting',label:'Penting'}])}
+    <label class="flex items-center gap-sm font-body-sm text-body-sm text-on-surface"><input type="checkbox" id="pg-pin"/> Pin pengumuman ini</label>
+    <div class="flex gap-sm mt-sm">
+      <button class="flex-1 h-11 rounded-full bg-primary text-on-primary font-label-md text-label-md" onclick="submitPengumuman()">Simpan</button>
+      <button class="flex-1 h-11 rounded-full bg-surface-container text-on-surface font-label-md text-label-md" onclick="document.getElementById('pengumuman-form-holder').innerHTML=''">Batal</button>
+    </div>
+  </div>`;
+}
+
+function submitPengumuman(){
+  const ac = activeClass();
+  const judul = document.getElementById('pg-judul').value.trim();
+  const isi = document.getElementById('pg-isi').value.trim();
+  const kategori = document.getElementById('pg-kategori').value;
+  const pin = document.getElementById('pg-pin').checked;
+  if(!judul || !isi){ toast('Judul dan isi wajib diisi.','error'); return; }
+  const a = {id:uid('ann'), class_id:ac.id, created_by:session.user.id, title:judul, content:isi, category:kategori, is_pinned:pin, created_at:nowISO()};
+  DB.announcements.push(a);
+  document.getElementById('pengumuman-form-holder').innerHTML='';
+  render();
+  fsSet('announcements', a).then(ok=>{
+    if(ok){ notifyClassMembers(ac.id, 'pengumuman', 'Pengumuman: '+judul, isi.slice(0,80), a.id); toast('Pengumuman diterbitkan.'); }
+  });
+}
+
+// =========================================================================
+// JADWAL
+// =========================================================================
+function screenJadwal(){
+  const ac = activeClass();
+  if(!ac) return shell('Jadwal', emptyClassState());
+  const isGuru = session.user.role==='guru';
+  const tab = params.tab || 'hari-ini';
+  const today = todayName();
+  const schedules = DB.class_schedules.filter(s=>s.class_id===ac.id);
+  const hariIni = schedules.filter(s=>s.day_of_week===today).sort((a,b)=>a.start_time.localeCompare(b.start_time));
+
+  return shell('Jadwal Pelajaran', `
+  <div class="flex flex-col w-full gap-lg pb-xl px-margin-mobile pt-md">
+    ${isGuru?`<button class="w-full h-12 rounded-full bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center gap-xs" onclick="openJadwalForm()">${icon('add')}Tambah Jadwal</button>`:''}
+    <div id="jadwal-form-holder"></div>
+    <div class="flex gap-sm">
+      <button class="flex-1 h-10 rounded-full font-label-md text-label-md ${tab==='hari-ini'?'bg-primary text-on-primary':'bg-surface-container text-on-surface-variant'}" onclick="go('jadwal',{tab:'hari-ini'})">Hari Ini</button>
+      <button class="flex-1 h-10 rounded-full font-label-md text-label-md ${tab==='minggu-ini'?'bg-primary text-on-primary':'bg-surface-container text-on-surface-variant'}" onclick="go('jadwal',{tab:'minggu-ini'})">Minggu Ini</button>
+    </div>
+    ${tab==='hari-ini' ? (
+      hariIni.length ? `<div class="flex flex-col gap-sm">${hariIni.map(s=>jadwalRow(s,isGuru)).join('')}</div>` : emptyState('event_busy','📅 Belum ada jadwal.','Belum ada jadwal pelajaran untuk hari ini.')
+    ) : (
+      DAYS.map(d=>{
+        const items = schedules.filter(s=>s.day_of_week===d).sort((a,b)=>a.start_time.localeCompare(b.start_time));
+        return `<div class="flex flex-col gap-xs">
+          <h4 class="font-label-md text-label-md text-on-surface-variant px-xs ${d===today?'text-primary':''}">${d}${d===today?' • Hari ini':''}</h4>
+          ${items.length ? items.map(s=>jadwalRow(s,isGuru)).join('') : `<p class="font-body-sm text-body-sm text-on-surface-variant px-xs pb-sm">Tidak ada jadwal.</p>`}
+        </div>`;
+      }).join('')
+    )}
+  </div>`);
+}
+
+function jadwalRow(s,isGuru){
+  return `<div class="w-full bg-surface-container-lowest shadow-sm rounded-2xl p-md flex items-center gap-md">
+    <div class="w-14 h-12 rounded-xl bg-primary-fixed text-on-primary-fixed flex flex-col items-center justify-center shrink-0 text-center">
+      <span class="font-label-md text-[11px]">${s.start_time}</span><span class="font-label-md text-[10px] opacity-70">${s.end_time}</span>
+    </div>
+    <div class="flex-1">
+      <h4 class="font-title-lg text-title-lg text-on-surface">${esc(s.subject)}</h4>
+      <p class="font-body-sm text-body-sm text-on-surface-variant">${esc(s.teacher_name||'-')}${s.room?(' • Ruang '+esc(s.room)):''}</p>
+      ${s.notes?`<p class="font-body-sm text-body-sm text-on-surface-variant italic">${esc(s.notes)}</p>`:''}
+    </div>
+    ${isGuru?`<button class="text-error" onclick="deleteJadwal('${s.id}')">${icon('delete','text-[20px]')}</button>`:''}
+  </div>`;
+}
+
+function deleteJadwal(id){
+  DB.class_schedules = DB.class_schedules.filter(s=>s.id!==id);
+  render();
+  fsDelete('class_schedules', id).then(ok=>{ if(ok) toast('Jadwal dihapus.'); });
+}
+
+function openJadwalForm(){
+  document.getElementById('jadwal-form-holder').innerHTML = `
+  <div class="bg-surface-container-lowest rounded-2xl shadow-sm p-md flex flex-col gap-sm">
+    <h3 class="font-title-lg text-title-lg text-on-surface">Jadwal Baru</h3>
+    ${fieldLabel('Hari','jd-hari')}${selectInput('jd-hari', DAYS.map(d=>({value:d,label:d})))}
+    ${fieldLabel('Mata Pelajaran','jd-mapel')}${textInput('jd-mapel','Contoh: Matematika')}
+    <div class="grid grid-cols-2 gap-sm">
+      <div>${fieldLabel('Jam Mulai','jd-mulai')}<input class="w-full h-12 px-4 bg-surface-container rounded-xl" id="jd-mulai" type="time"/></div>
+      <div>${fieldLabel('Jam Selesai','jd-selesai')}<input class="w-full h-12 px-4 bg-surface-container rounded-xl" id="jd-selesai" type="time"/></div>
+    </div>
+    ${fieldLabel('Guru Pengajar','jd-guru')}${textInput('jd-guru','Nama guru', 'text', session.user.role==='guru'?session.user.full_name:'')}
+    ${fieldLabel('Ruangan','jd-ruang')}${textInput('jd-ruang','Contoh: R.12')}
+    ${fieldLabel('Catatan (opsional)','jd-catatan')}${textInput('jd-catatan','Catatan tambahan')}
+    <div class="flex gap-sm mt-sm">
+      <button class="flex-1 h-11 rounded-full bg-primary text-on-primary font-label-md text-label-md" onclick="submitJadwal()">Simpan</button>
+      <button class="flex-1 h-11 rounded-full bg-surface-container text-on-surface font-label-md text-label-md" onclick="document.getElementById('jadwal-form-holder').innerHTML=''">Batal</button>
+    </div>
+  </div>`;
+}
+
+function submitJadwal(){
+  const ac = activeClass();
+  const hari = document.getElementById('jd-hari').value;
+  const mapel = document.getElementById('jd-mapel').value.trim();
+  const mulai = document.getElementById('jd-mulai').value;
+  const selesai = document.getElementById('jd-selesai').value;
+  const guru = document.getElementById('jd-guru').value.trim();
+  const ruang = document.getElementById('jd-ruang').value.trim();
+  const catatan = document.getElementById('jd-catatan').value.trim();
+  if(!mapel || !mulai || !selesai){ toast('Mapel, jam mulai, dan jam selesai wajib diisi.','error'); return; }
+  const s = {id:uid('sch'), class_id:ac.id, day_of_week:hari, subject:mapel, start_time:mulai, end_time:selesai, teacher_name:guru, room:ruang, notes:catatan};
+  DB.class_schedules.push(s);
+  document.getElementById('jadwal-form-holder').innerHTML='';
+  render();
+  fsSet('class_schedules', s).then(ok=>{ if(ok) toast('Jadwal ditambahkan.'); });
+}
+
+// =========================================================================
+// PIKET
+// =========================================================================
+function screenPiket(){
+  const ac = activeClass();
+  if(!ac) return shell('Piket', emptyClassState());
+  const isGuru = session.user.role==='guru';
+  const today = todayName();
+  const hariIni = piketHariIniList(ac.id);
+  const members = classMembers(ac.id);
+
+  if(!isGuru){
+    return shell('Piket', `
+    <div class="flex flex-col w-full gap-lg pb-xl px-margin-mobile pt-md">
+      ${sectionHeader('cleaning_services','Piket Hari Ini ('+today+')','bg-surface-variant','text-on-surface-variant')}
+      ${hariIni.length ? `<div class="flex flex-col gap-sm">${hariIni.map(p=>piketRow(p, ac.id)).join('')}</div>` : emptyState('cleaning_services','🧹 Belum ada jadwal piket.','Kelas sudah bersih, tidak ada jadwal untuk hari ini.')}
+      ${riwayatPiketSection(ac.id)}
+    </div>`);
+  }
+
+  return shell('Kelola Piket', `
+  <div class="flex flex-col w-full gap-lg pb-xl px-margin-mobile pt-md">
+    ${sectionHeader('cleaning_services','Piket Hari Ini ('+today+')','bg-surface-variant','text-on-surface-variant')}
+    ${hariIni.length ? `<div class="flex flex-col gap-sm">${hariIni.map(p=>piketRow(p, ac.id)).join('')}</div>` : emptyState('cleaning_services','🧹 Belum ada jadwal piket.','Atur jadwal piket mingguan di bawah ini.')}
+    <h3 class="font-title-lg text-title-lg text-on-surface px-xs">Kelola Jadwal Mingguan</h3>
+    <div class="flex flex-col gap-sm">
+      ${members.length===0 ? emptyState('groups','Belum ada anggota kelas','Tambahkan siswa terlebih dahulu (bagikan kode kelas) sebelum mengatur piket.') : DAYS.map(d=>piketDayEditor(d, ac.id, members)).join('')}
+    </div>
+    ${riwayatPiketSection(ac.id)}
+  </div>`);
+}
+
+function piketDayEditor(day, classId, members){
+  let sch = DB.duty_schedules.find(s=>s.class_id===classId && s.day_of_week===day);
+  const assignedIds = sch ? DB.duty_assignments.filter(a=>a.duty_schedule_id===sch.id).map(a=>a.student_id) : [];
+  return `<div class="bg-surface-container-lowest rounded-2xl shadow-sm p-md flex flex-col gap-sm">
+    <div class="flex items-center justify-between">
+      <h4 class="font-title-lg text-title-lg text-on-surface">${day}</h4>
+      <label class="flex items-center gap-xs font-body-sm text-body-sm text-on-surface-variant">
+        <input type="checkbox" id="piket-active-${day}" ${sch&&sch.active?'checked':''}/> Aktif
+      </label>
+    </div>
+    <div class="flex flex-wrap gap-xs">
+      ${members.map(m=>`
+        <label class="relative cursor-pointer">
+          <input class="chip-check piket-chk-${day}" type="checkbox" value="${m.user_id}" ${assignedIds.includes(m.user_id)?'checked':''}/>
+          <span class="px-sm py-xs rounded-full font-label-md text-label-md border transition-colors inline-block select-none ${assignedIds.includes(m.user_id)?'bg-primary text-on-primary border-primary':'bg-surface-container text-on-surface-variant border-transparent'}" onclick="this.previousElementSibling.checked=!this.previousElementSibling.checked; this.classList.toggle('bg-primary'); this.classList.toggle('text-on-primary'); this.classList.toggle('bg-surface-container'); this.classList.toggle('text-on-surface-variant');">${esc(m.user.full_name)}</span>
+        </label>`).join('')}
+    </div>
+    <label class="flex items-center gap-xs font-body-sm text-body-sm text-on-surface-variant">
+      <input type="checkbox" id="piket-recurring-${day}" ${sch&&sch.is_recurring?'checked':''}/> Jadwal berulang setiap minggu
+    </label>
+    <div class="flex items-center gap-sm">
+      <span class="font-label-md text-label-md text-on-surface-variant">Waktu notifikasi</span>
+      <input class="h-10 px-3 bg-surface-container rounded-lg" id="piket-notiftime-${day}" type="time" value="${sch&&sch.notification_time?sch.notification_time:'06:30'}"/>
+    </div>
+    <button class="self-start h-9 px-md rounded-full bg-primary text-on-primary font-label-md text-label-md" onclick="savePiketDay('${day}','${classId}')">Simpan ${day}</button>
+  </div>`;
+}
+
+async function savePiketDay(day, classId){
+  const active = document.getElementById(`piket-active-${day}`).checked;
+  const recurring = document.getElementById(`piket-recurring-${day}`).checked;
+  const notifTime = document.getElementById(`piket-notiftime-${day}`).value;
+  const checked = Array.from(document.querySelectorAll(`.piket-chk-${day}:checked`)).map(el=>el.value);
+  let sch = DB.duty_schedules.find(s=>s.class_id===classId && s.day_of_week===day);
+  const isNew = !sch;
+  if(!sch){ sch = {id:classId+'_'+day, class_id:classId, day_of_week:day, is_recurring:recurring, active, notification_time:notifTime, created_at:nowISO()}; DB.duty_schedules.push(sch); }
+  else { sch.is_recurring=recurring; sch.active=active; sch.notification_time=notifTime; }
+  const okSch = await fsSet('duty_schedules', sch);
+  if(!okSch) return;
+  // hapus penugasan piket lama di Firestore, lalu simpan yang baru
+  const oldAssignments = await fsQueryWhere('duty_assignments','duty_schedule_id','==',sch.id);
+  await Promise.all(oldAssignments.map(a=>fsDelete('duty_assignments', a.id)));
+  const newAssignments = checked.map(sid=>({id:sch.id+'_'+sid, duty_schedule_id:sch.id, student_id:sid, created_at:nowISO()}));
+  await Promise.all(newAssignments.map(a=>fsSet('duty_assignments', a)));
+  DB.duty_assignments = DB.duty_assignments.filter(a=>a.duty_schedule_id!==sch.id).concat(newAssignments);
+  if(active && checked.length && day===todayName()){
+    checked.forEach(sid=>{
+      const kawan = checked.filter(x=>x!==sid).map(x=>{const u=DB.users.find(uu=>uu.id===x); return u?u.full_name:'';}).filter(Boolean).join(', ');
+      addNotification(sid, classId, 'piket', '🧹 Jadwal Piket Hari Ini', `Hari ini kamu mendapat jadwal piket.${kawan?(' Bersama '+kawan+'.'):''}`, sch.id);
+    });
+  }
+  toast(`Jadwal piket ${day} disimpan.`);
+  render();
+}
+
+function riwayatPiketSection(classId){
+  const rec = DB.duty_records.filter(r=>r.class_id===classId).sort((a,b)=>b.duty_date.localeCompare(a.duty_date));
+  return `
+  <h3 class="font-title-lg text-title-lg text-on-surface px-xs">Riwayat Piket</h3>
+  <div class="flex flex-col gap-sm">
+    ${rec.length ? rec.slice(0,15).map(r=>{
+      const u = DB.users.find(x=>x.id===r.student_id);
+      return `<div class="w-full bg-surface-container-lowest shadow-sm rounded-2xl p-md flex items-center gap-md">
+        <div class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center">${icon('history')}</div>
+        <div class="flex-1"><h4 class="font-title-lg text-title-lg text-on-surface">${esc(u?u.full_name:'-')}</h4><p class="font-body-sm text-body-sm text-on-surface-variant">${fmtDate(r.duty_date)}${r.completed_at?(' • Selesai '+fmtDateTime(r.completed_at)):''}</p></div>
+        ${statusBadge(r.status)}
+      </div>`;
+    }).join('') : emptyState('history','Belum ada riwayat','Riwayat piket akan tercatat otomatis setiap kali siswa menandai selesai.')}
+  </div>`;
+}
+
+// =========================================================================
+// MATERI
+// =========================================================================
+function screenMateri(){
+  const ac = activeClass();
+  if(!ac) return shell('Materi', emptyClassState());
+  const isGuru = session.user.role==='guru';
+  const list = DB.materials.filter(m=>m.class_id===ac.id).sort((a,b)=>b.created_at.localeCompare(a.created_at));
+  return shell('Materi', `
+  <div class="flex flex-col w-full gap-lg pb-xl px-margin-mobile pt-md">
+    ${isGuru?`<button class="w-full h-12 rounded-full bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center gap-xs" onclick="openMateriForm()">${icon('upload')}Unggah Materi</button>`:''}
+    <div id="materi-form-holder"></div>
+    <div class="flex flex-col gap-sm">
+      ${list.length ? list.map(materiCard).join('') : emptyState('menu_book','📚 Belum ada materi.','Materi belajar dari guru akan muncul di sini.')}
+    </div>
+  </div>`);
+}
+
+function materiCard(m){
+  const isGuru = session.user.role==='guru';
+  return `<div class="w-full bg-surface-container-lowest shadow-sm rounded-2xl p-md flex items-center gap-md">
+    <div class="w-11 h-11 rounded-xl bg-primary-fixed text-on-primary-fixed flex items-center justify-center shrink-0">${icon('link')}</div>
+    <div class="flex-1">
+      <h4 class="font-title-lg text-title-lg text-on-surface">${esc(m.title)}</h4>
+      ${m.description?`<p class="font-body-sm text-body-sm text-on-surface-variant">${esc(m.description)}</p>`:''}
+      <p class="font-body-sm text-[11px] text-outline">${fmtDate(m.created_at)}</p>
+    </div>
+    <a class="p-2 bg-surface-container rounded-full text-on-surface-variant flex items-center gap-xs font-label-md text-label-md px-md" href="${esc(m.link_url||m.file_url)}" target="_blank" rel="noopener">Buka Materi${icon('open_in_new','text-[16px]')}</a>
+  </div>`;
+}
+
+function openMateriForm(){
+  document.getElementById('materi-form-holder').innerHTML = `
+  <div class="bg-surface-container-lowest rounded-2xl shadow-sm p-md flex flex-col gap-sm">
+    <h3 class="font-title-lg text-title-lg text-on-surface">Materi Baru</h3>
+    ${fieldLabel('Judul','mt-judul')}${textInput('mt-judul','Judul materi')}
+    ${fieldLabel('Deskripsi','mt-desc')}${textArea('mt-desc','Deskripsi singkat materi')}
+    ${fieldLabel('Link Materi','mt-url')}${textInput('mt-url','https://drive.google.com/... , https://youtube.com/... , dsb.','url')}
+    <p class="font-body-sm text-body-sm text-on-surface-variant">Tempel link Google Drive, PDF online, YouTube, atau website lain. Tidak ada unggah file.</p>
+    <div class="flex gap-sm mt-sm">
+      <button class="flex-1 h-11 rounded-full bg-primary text-on-primary font-label-md text-label-md" onclick="submitMateri()">Simpan</button>
+      <button class="flex-1 h-11 rounded-full bg-surface-container text-on-surface font-label-md text-label-md" onclick="document.getElementById('materi-form-holder').innerHTML=''">Batal</button>
+    </div>
+  </div>`;
+}
+
+function submitMateri(){
+  const ac = activeClass();
+  const judul = document.getElementById('mt-judul').value.trim();
+  const desc = document.getElementById('mt-desc').value.trim();
+  const url = document.getElementById('mt-url').value.trim();
+  if(!judul || !url){ toast('Judul dan link materi wajib diisi.','error'); return; }
+  if(!/^https?:\/\//i.test(url)){ toast('Link materi harus diawali http:// atau https://','error'); return; }
+  const m = {id:uid('mat'), class_id:ac.id, uploaded_by:session.user.id, title:judul, description:desc, link_url:url, file_url:url, created_at:nowISO()};
+  DB.materials.push(m);
+  document.getElementById('materi-form-holder').innerHTML='';
+  render();
+  fsSet('materials', m).then(ok=>{
+    if(ok){ notifyClassMembers(ac.id, 'materi', 'Materi baru: '+judul, 'Materi baru tersedia', m.id); toast('Materi berhasil ditambahkan.'); }
+  });
+}
+
+// =========================================================================
+// KEGIATAN
+// =========================================================================
+function screenKegiatan(){
+  const ac = activeClass();
+  if(!ac) return shell('Kegiatan', emptyClassState());
+  const isGuru = session.user.role==='guru';
+  const list = DB.events.filter(e=>e.class_id===ac.id).sort((a,b)=>a.event_date.localeCompare(b.event_date));
+  return shell('Kegiatan Kelas', `
+  <div class="flex flex-col w-full gap-lg pb-xl px-margin-mobile pt-md">
+    ${isGuru?`<button class="w-full h-12 rounded-full bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center gap-xs" onclick="openKegiatanForm()">${icon('add')}Buat Kegiatan</button>`:''}
+    <div id="kegiatan-form-holder"></div>
+    <div class="flex flex-col gap-sm">
+      ${list.length ? list.map(kegiatanCard).join('') : emptyState('celebration','🎉 Belum ada kegiatan.','Kegiatan kelas akan muncul di sini.')}
+    </div>
+  </div>`);
+}
+
+function kegiatanCard(e){
+  return `<div class="w-full bg-surface-container-lowest shadow-sm rounded-2xl p-md flex items-center gap-md">
+    <div class="w-14 h-14 rounded-xl bg-tertiary-fixed text-on-tertiary-fixed flex flex-col items-center justify-center shrink-0 text-center">
+      <span class="font-label-md text-[11px]">${fmtDate(e.event_date).split(' ')[0]}</span><span class="font-label-md text-[10px] opacity-70">${fmtDate(e.event_date).split(' ').slice(1).join(' ')}</span>
+    </div>
+    <div class="flex-1">
+      <h4 class="font-title-lg text-title-lg text-on-surface">${esc(e.title)}</h4>
+      <p class="font-body-sm text-body-sm text-on-surface-variant">${e.start_time?e.start_time+' • ':''}${esc(e.location||'-')}</p>
+      ${e.description?`<p class="font-body-sm text-body-sm text-on-surface-variant">${esc(e.description)}</p>`:''}
+    </div>
+  </div>`;
+}
+
+function openKegiatanForm(){
+  document.getElementById('kegiatan-form-holder').innerHTML = `
+  <div class="bg-surface-container-lowest rounded-2xl shadow-sm p-md flex flex-col gap-sm">
+    <h3 class="font-title-lg text-title-lg text-on-surface">Kegiatan Baru</h3>
+    ${fieldLabel('Judul','kg-judul')}${textInput('kg-judul','Contoh: Ujian Tengah Semester')}
+    ${fieldLabel('Deskripsi','kg-desc')}${textArea('kg-desc','Deskripsi kegiatan')}
+    <div class="grid grid-cols-2 gap-sm">
+      <div>${fieldLabel('Tanggal','kg-tanggal')}<input class="w-full h-12 px-4 bg-surface-container rounded-xl" id="kg-tanggal" type="date"/></div>
+      <div>${fieldLabel('Waktu','kg-waktu')}<input class="w-full h-12 px-4 bg-surface-container rounded-xl" id="kg-waktu" type="time"/></div>
+    </div>
+    ${fieldLabel('Lokasi','kg-lokasi')}${textInput('kg-lokasi','Contoh: Aula Sekolah')}
+    ${fieldLabel('Lampiran (URL, opsional)','kg-lampiran')}${textInput('kg-lampiran','https://...')}
+    <div class="flex gap-sm mt-sm">
+      <button class="flex-1 h-11 rounded-full bg-primary text-on-primary font-label-md text-label-md" onclick="submitKegiatan()">Simpan</button>
+      <button class="flex-1 h-11 rounded-full bg-surface-container text-on-surface font-label-md text-label-md" onclick="document.getElementById('kegiatan-form-holder').innerHTML=''">Batal</button>
+    </div>
+  </div>`;
+}
+
+function submitKegiatan(){
+  const ac = activeClass();
+  const judul = document.getElementById('kg-judul').value.trim();
+  const desc = document.getElementById('kg-desc').value.trim();
+  const tanggal = document.getElementById('kg-tanggal').value;
+  const waktu = document.getElementById('kg-waktu').value;
+  const lokasi = document.getElementById('kg-lokasi').value.trim();
+  const lampiran = document.getElementById('kg-lampiran').value.trim();
+  if(!judul || !tanggal){ toast('Judul dan tanggal wajib diisi.','error'); return; }
+  const e = {id:uid('evt'), class_id:ac.id, created_by:session.user.id, title:judul, description:desc, event_date:tanggal, start_time:waktu, location:lokasi, attachment_url:lampiran||null, created_at:nowISO()};
+  DB.events.push(e);
+  document.getElementById('kegiatan-form-holder').innerHTML='';
+  render();
+  fsSet('events', e).then(ok=>{
+    if(ok){ notifyClassMembers(ac.id, 'kegiatan', 'Kegiatan baru: '+judul, fmtDate(tanggal), e.id); toast('Kegiatan berhasil dibuat.'); }
+  });
+}
+
+// =========================================================================
+// NOTIFIKASI
+// =========================================================================
+function screenNotifikasi(){
+  const list = DB.notifications.filter(n=>n.user_id===session.user.id).sort((a,b)=>b.created_at.localeCompare(a.created_at));
+  list.forEach(n=>n.is_read=true);
+  const typeIcon = {'pengumuman':'campaign','tugas':'assignment','deadline':'schedule','jadwal':'event_note','piket':'cleaning_services','materi':'menu_book','kegiatan':'celebration'};
+  return shell('Notifikasi', `
+  <div class="flex flex-col w-full gap-sm pb-xl px-margin-mobile pt-md">
+    ${list.length ? list.map(n=>`
+      <div class="w-full bg-surface-container-lowest shadow-sm rounded-2xl p-md flex items-start gap-md">
+        <div class="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">${icon(typeIcon[n.type]||'notifications')}</div>
+        <div class="flex-1">
+          <h4 class="font-title-lg text-title-lg text-on-surface">${esc(n.title)}</h4>
+          <p class="font-body-sm text-body-sm text-on-surface-variant">${esc(n.message)}</p>
+          <p class="font-body-sm text-[11px] text-outline mt-xs">${fmtDateTime(n.created_at)}</p>
+        </div>
+      </div>`).join('') : emptyState('notifications_off','🔔 Tidak ada notifikasi baru.','Notifikasi tugas, pengumuman, jadwal, dan piket akan muncul di sini.')}
+  </div>`);
+}
+
+// =========================================================================
+// PROFIL
+// =========================================================================
+function screenProfil(){
+  const u = session.user;
+  const list = myClasses();
+  return shell('Profil', `
+  <div class="flex flex-col w-full gap-lg pb-xl px-margin-mobile pt-md">
+    <div class="flex flex-col items-center gap-sm bg-surface-container-lowest rounded-2xl shadow-sm p-lg">
+      <div class="w-20 h-20 rounded-full bg-primary flex items-center justify-center">${icon('person','text-on-primary text-[40px]')}</div>
+      <h2 class="font-headline-sm text-headline-sm text-on-surface">${esc(u.full_name)}</h2>
+      <p class="font-body-sm text-body-sm text-on-surface-variant">${esc(u.email)}</p>
+      ${badge(u.role==='guru'?'Guru':'Siswa','bg-primary-container text-on-primary-container')}
+    </div>
+    <div class="flex flex-col gap-sm">
+      <h3 class="font-title-lg text-title-lg text-on-surface px-xs">Kelas Saya</h3>
+      ${list.length ? list.map(c=>`<div class="w-full bg-surface-container-lowest shadow-sm rounded-2xl p-md flex items-center gap-md">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0" style="background:${c.theme_color||'#2563eb'}">${icon('school','text-[18px]')}</div>
+          <div class="flex-1"><h4 class="font-title-lg text-title-lg text-on-surface">${esc(c.class_name)}</h4><p class="font-body-sm text-body-sm text-on-surface-variant">Kode: <span class="font-mono text-primary">${c.class_code}</span></p></div>
+        </div>`).join('') : emptyState('groups','Belum ada kelas','')}
+    </div>
+    <div class="flex flex-col gap-sm">
+      <button class="w-full h-12 rounded-xl bg-surface-container-lowest shadow-sm flex items-center gap-md px-md" onclick="toggleDarkMode()">${icon(session.darkMode?'light_mode':'dark_mode')}<span class="font-label-md text-label-md text-on-surface flex-1 text-left">${session.darkMode?'Mode Terang':'Mode Gelap'}</span></button>
+      <button class="w-full h-12 rounded-xl bg-error-container text-on-error-container flex items-center justify-center gap-sm font-label-md text-label-md" onclick="confirmLogout()">${icon('logout')}Keluar</button>
+    </div>
+  </div>`);
+}
+
+function confirmLogout(){
+  if(confirm('Yakin ingin keluar dari akun ini?')) logout();
+}
+
+// =========================================================================
+// KELOLA (GURU)
+// =========================================================================
+function screenKelola(){
+  const owned = myOwnedClasses();
+  const ac = activeClass();
+  return shell('Kelola', `
+  <div class="flex flex-col w-full gap-lg pb-xl px-margin-mobile pt-md">
+    ${owned.length>1?classSwitcher(owned):''}
+    ${ac ? `
+    <div class="bg-surface-container-lowest rounded-2xl shadow-sm p-md flex flex-col items-center gap-sm">
+      <span class="font-label-md text-label-md text-on-surface-variant">Kode Kelas — ${esc(ac.class_name)}</span>
+      <div class="flex items-center gap-sm">
+        <span class="font-display-lg text-display-lg text-primary tracking-widest">${ac.class_code}</span>
+        <button class="p-2 bg-surface-container rounded-full text-on-surface-variant" onclick="copyText('${ac.class_code}')">${icon('content_copy','text-[20px]')}</button>
+      </div>
+      <p class="font-body-sm text-body-sm text-on-surface-variant text-center">Kode ini permanen dan tidak dapat diganti. Bagikan ke siswa agar bisa bergabung.</p>
+    </div>` : ''}
+    <div class="grid grid-cols-2 gap-sm">
+      ${menuCard('tune','Custom Kelas','Ubah identitas & tampilan kelas',"go('custom-kelas')")}
+      ${menuCard('groups','Anggota Kelas','Lihat & kelola siswa',"go('anggota-kelas')")}
+      ${menuCard('assignment','Tugas','Kelola tugas kelas',"go('tugas-guru')")}
+      ${menuCard('campaign','Pengumuman','Kelola pengumuman',"go('pengumuman')")}
+      ${menuCard('menu_book','Materi','Kelola materi belajar',"go('materi')")}
+      ${menuCard('celebration','Kegiatan','Kelola kegiatan kelas',"go('kegiatan')")}
+      ${menuCard('add_business','Buat Kelas Lagi','Tambah kelas baru',"go('buat-kelas')")}
+    </div>
+    <button class="w-full h-12 rounded-xl bg-error-container text-on-error-container flex items-center justify-center gap-sm font-label-md text-label-md mt-sm" onclick="confirmLogout()">${icon('logout')}Keluar</button>
+  </div>`);
+}
+
+function menuCard(iconName,title,desc,onclick){
+  return `<button class="flex flex-col items-start gap-xs p-md bg-surface-container-lowest rounded-xl shadow-sm text-left active:bg-surface-container transition-colors" onclick="${onclick}">
+    <div class="w-10 h-10 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center mb-xs">${icon(iconName,'text-[20px]')}</div>
+    <span class="font-title-lg text-title-lg text-on-surface">${title}</span>
+    <span class="font-body-sm text-body-sm text-on-surface-variant">${desc}</span>
+  </button>`;
+}
+
+function screenCustomKelas(){
+  const ac = activeClass();
+  if(!ac) return shell('Custom Kelas', emptyClassState());
+  return shell('Custom Kelas', `
+  <div class="flex flex-col w-full gap-lg pb-xl px-margin-mobile pt-md">
+    <div class="bg-surface-container-lowest rounded-[20px] p-md shadow-sm flex flex-col gap-md">
+      <h3 class="font-title-lg text-title-lg text-on-surface">Identitas Kelas</h3>
+      <div class="flex flex-col gap-sm">${fieldLabel('Nama Kelas','ck-nama')}${textInput('ck-nama','', 'text', ac.class_name)}</div>
+      <div class="grid grid-cols-2 gap-md">
+        <div class="flex flex-col gap-sm">${fieldLabel('Tingkat','ck-tingkat')}${textInput('ck-tingkat','', 'text', ac.grade)}</div>
+        <div class="flex flex-col gap-sm">${fieldLabel('Tahun Ajaran','ck-tahun')}${textInput('ck-tahun','', 'text', ac.academic_year)}</div>
+      </div>
+      <div class="flex flex-col gap-sm">${fieldLabel('Nama Sekolah','ck-sekolah')}${textInput('ck-sekolah','', 'text', ac.school_name)}</div>
+      <div class="flex flex-col gap-sm">${fieldLabel('Wali Kelas','ck-wali')}${textInput('ck-wali','', 'text', ac.homeroom_teacher)}</div>
+      <div class="flex flex-col gap-sm">${fieldLabel('Deskripsi','ck-desc')}${textArea('ck-desc','', ac.description)}</div>
+    </div>
+    <div class="bg-surface-container-lowest rounded-[20px] p-md shadow-sm flex flex-col gap-md">
+      <h3 class="font-title-lg text-title-lg text-on-surface">Tampilan</h3>
+      <div class="flex flex-col gap-sm">${fieldLabel('Logo (URL)','ck-logo')}${textInput('ck-logo','https://...', 'text', ac.logo_url)}</div>
+      <div class="flex flex-col gap-sm">${fieldLabel('Banner (URL)','ck-banner')}${textInput('ck-banner','https://...', 'text', ac.banner_url)}</div>
+      <div class="flex flex-col gap-sm">
+        <span class="font-label-md text-label-md text-on-surface-variant ml-xs">Warna Tema</span>
+        <div class="flex gap-sm">
+          ${['#2563eb','#4f46e5','#9333ea','#e11d48','#10b981','#f59e0b'].map(c=>`
+            <label class="relative cursor-pointer shrink-0">
+              <input class="chip-check" name="ck-theme" type="radio" value="${c}" ${ac.theme_color===c?'checked':''}/>
+              <div class="w-10 h-10 rounded-full border-2 ${ac.theme_color===c?'border-on-surface':'border-transparent'}" style="background:${c}" onclick="document.querySelectorAll('input[name=ck-theme]').forEach(r=>r.checked=false); this.previousElementSibling.checked=true;"></div>
+            </label>`).join('')}
+        </div>
+      </div>
+    </div>
+    <button class="w-full h-12 rounded-full bg-primary text-on-primary font-label-md text-label-md" onclick="saveCustomKelas()">Simpan Perubahan</button>
+  </div>`);
+}
+
+function saveCustomKelas(){
+  const ac = activeClass();
+  if(ac.teacher_id !== session.user.id && ac.created_by !== session.user.id){ toast('Kamu tidak berhak mengubah kelas ini.','error'); return; }
+  ac.class_name = document.getElementById('ck-nama').value.trim() || ac.class_name;
+  ac.grade = document.getElementById('ck-tingkat').value.trim();
+  ac.academic_year = document.getElementById('ck-tahun').value.trim();
+  ac.school_name = document.getElementById('ck-sekolah').value.trim();
+  ac.homeroom_teacher = document.getElementById('ck-wali').value.trim();
+  ac.description = document.getElementById('ck-desc').value.trim();
+  ac.logo_url = document.getElementById('ck-logo').value.trim() || null;
+  ac.banner_url = document.getElementById('ck-banner').value.trim() || null;
+  const themeInput = document.querySelector('input[name="ck-theme"]:checked');
+  if(themeInput) ac.theme_color = themeInput.value;
+  ac.updated_at = nowISO();
+  fsSet('classes', ac).then(ok=>{
+    if(ok){ toast('Perubahan kelas disimpan.'); go('kelola'); }
+  });
+}
+
+function screenAnggotaKelas(){
+  const ac = activeClass();
+  if(!ac) return shell('Anggota Kelas', emptyClassState());
+  const members = classMembers(ac.id);
+  return shell('Anggota Kelas', `
+  <div class="flex flex-col w-full gap-sm pb-xl px-margin-mobile pt-md">
+    <p class="font-body-sm text-body-sm text-on-surface-variant px-xs">${members.length} siswa tergabung di ${esc(ac.class_name)}</p>
+    ${members.length ? members.map(m=>`
+      <div class="w-full bg-surface-container-lowest shadow-sm rounded-2xl p-md flex items-center gap-md">
+        <div class="w-10 h-10 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center">${icon('person')}</div>
+        <div class="flex-1"><h4 class="font-title-lg text-title-lg text-on-surface">${esc(m.user.full_name)}</h4><p class="font-body-sm text-body-sm text-on-surface-variant">${esc(m.user.email)} • Gabung ${fmtDate(m.joined_at)}</p></div>
+        <button class="text-error" onclick="removeMember('${m.id}')" title="Keluarkan siswa">${icon('person_remove')}</button>
+      </div>`).join('') : emptyState('groups','Belum ada anggota kelas','Bagikan kode kelas agar siswa bisa bergabung.')}
+  </div>`);
+}
+
+function removeMember(memberId){
+  if(!confirm('Keluarkan siswa ini dari kelas?')) return;
+  const m = DB.class_members.find(x=>x.id===memberId);
+  if(!m) return;
+  m.status = 'removed';
+  DB.class_members = DB.class_members.filter(x=>x.id!==memberId);
+  render();
+  fsSet('class_members', m).then(ok=>{ if(ok) toast('Siswa dikeluarkan dari kelas.'); });
+}
+
+// ---------- INIT ----------
+// Tampilkan layar "memeriksa status masuk" sambil menunggu Firebase Auth.
+render();
+
+// Dipanggil oleh <script type="module"> Firebase setelah onAuthStateChanged menyala.
+window.handleAuthState = async function(fbUser){
+  try{
+    if(!fbUser){
+      // Hanya proses jika memang sebelumnya ada sesi aktif atau kita masih di layar loading awal.
+      // Ini mencegah pemrosesan ganda saat logout() manual sudah menangani semuanya sendiri.
+      if(session.user || screen==='checking-auth'){
+        session.user = null; session.activeClassId = null;
+        go('login');
+      }
+      return;
+    }
+    // doLogin()/submitRegisterSiswa()/submitRegisterGuru() sedang berjalan dan akan menangani
+    // sesi ini sendiri. Jika handler ini tetap lanjut, ia bisa memeriksa Firestore SEBELUM
+    // dokumen user selesai ditulis oleh fungsi registrasi, lalu keliru men-signOut akun yang
+    // baru saja dibuat ("otomatis logout"). Jadi kita mundur dan biarkan fungsi manual selesai.
+    if(manualAuthFlow) return;
+    // Sesi untuk user ini sudah dimuat & kita sudah lewat layar loading — jangan paksa
+    // navigasi ulang ke dashboard (ini yang membuat sesi terasa "logout" saat tab kembali aktif
+    // atau koneksi tersambung lagi, padahal pengguna sedang berada di layar lain).
+    if(session.user && session.user.id===fbUser.uid && screen!=='checking-auth') return;
+
+    let userDoc = await fsGetDoc('users', fbUser.uid);
+    if(!userDoc){
+      // Beri jeda singkat & coba sekali lagi — menghindari kondisi di mana dokumen user di
+      // Firestore belum sempat sinkron (mis. baru saja daftar di tab lain / reload cepat)
+      // sehingga akun yang sebenarnya valid tidak langsung di-logout paksa.
+      await new Promise(r=>setTimeout(r,900));
+      userDoc = await fsGetDoc('users', fbUser.uid);
+    }
+    if(!userDoc || (userDoc.role!=='guru' && userDoc.role!=='siswa')){
+      await window.FB.signOut(window.FB.auth);
+      session.user = null;
+      go('login');
+      toast('Akun ini tidak memiliki peran (role) yang valid. Hubungi admin sekolah.','error');
+      return;
+    }
+    session.user = userDoc;
+    await loadUserData();
+    if(userDoc.role==='guru'){
+      go(myOwnedClasses().length ? 'dashboard-guru' : 'buat-kelas');
+    } else {
+      go(myJoinedClasses().length ? 'home-siswa' : 'kelas-siswa');
+    }
+  }catch(e){
+    console.error('handleAuthState error', e);
+    go('login');
+    toast('Gagal memuat data akun. Coba muat ulang halaman.','error');
+  }
+};
+</script>
+
+<script type="module">
+  // =========================================================================
+  // FIREBASE — Authentication (Email/Password) + Cloud Firestore
+  // Tidak menggunakan Firebase Storage / Realtime Database / data mock.
+  // =========================================================================
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+  import {
+    getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut
+  } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
+  import {
+    getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc, query, where, documentId
+  } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAwWZzfpudOb4wM0AQDi0enj9WHGI7ziB4",
+    authDomain: "classapl.firebaseapp.com",
+    projectId: "classapl",
+    storageBucket: "classapl.firebasestorage.app",
+    messagingSenderId: "553437548036",
+    appId: "1:553437548036:web:58f359bd3108507993af51",
+    measurementId: "G-029MV89M57"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  // Ekspos ke script utama (non-module) di atas.
+  window.FB = {
+    auth, db,
+    onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut,
+    collection, doc, getDoc, getDocs, setDoc, deleteDoc, query, where, documentId
+  };
+
+  onAuthStateChanged(auth, (fbUser)=>{
+    if(window.handleAuthState) window.handleAuthState(fbUser);
+  });
+</script>
+</body>
+</html>
